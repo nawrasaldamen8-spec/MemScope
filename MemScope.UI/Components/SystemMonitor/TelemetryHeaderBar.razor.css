@@ -1,0 +1,64 @@
+.ms-mon-left {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 10px;
+}
+
+.ms-mon-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  padding: 4px 10px;
+  border-radius: var(--radius-badge);
+  font-size: 12px;
+  font-weight: 500;
+  border: 1px solid var(--color-graphite);
+  background: var(--color-obsidian);
+  color: var(--color-mist);
+}
+
+.ms-mon-dot {
+  width: 7px;
+  height: 7px;
+  border-radius: 9999px;
+}
+
+.ms-mon-pill.is-stable {
+  border-color: rgba(39, 166, 68, 0.38);
+  background: rgba(39, 166, 68, 0.12);
+  color: var(--color-pulse-green);
+}
+.ms-mon-pill.is-stable .ms-mon-dot { background: var(--color-pulse-green); }
+
+.ms-mon-pill.is-warn {
+  border-color: rgba(245, 158, 11, 0.42);
+  background: rgba(245, 158, 11, 0.12);
+  color: var(--color-amber);
+}
+.ms-mon-pill.is-warn .ms-mon-dot { background: var(--color-amber); }
+
+.ms-mon-pill.is-danger {
+  border-color: rgba(235, 87, 87, 0.42);
+  background: rgba(235, 87, 87, 0.12);
+  color: var(--color-coral-red);
+}
+.ms-mon-pill.is-danger .ms-mon-dot { background: var(--color-coral-red); }
+
+.ms-mon-samples {
+  font-size: 12px;
+  color: var(--color-fog);
+}
+
+.ms-mon-actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+}
+
+.ms-mon-interval {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+}

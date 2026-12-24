@@ -1,0 +1,96 @@
+.ms-topbar.is-landing {
+  position: sticky;
+  top: 0;
+  z-index: 50;
+  background-color: rgba(15, 16, 17, 0.92);
+}
+
+.ms-pill-nav {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  gap: 2px;
+  padding: 4px;
+  border-radius: 9999px;
+  border: 1px solid var(--color-graphite);
+  background: var(--color-void);
+  max-width: 100%;
+  overflow-x: auto;
+  scrollbar-width: none;
+}
+
+.ms-pill-nav::-webkit-scrollbar {
+  display: none;
+}
+
+.ms-pill-indicator {
+  position: absolute;
+  top: 4px;
+  bottom: 4px;
+  left: 0;
+  border-radius: 9999px;
+  background: var(--color-obsidian);
+  border: 1px solid var(--color-smoke);
+  pointer-events: none;
+  opacity: 0;
+  transition: transform 280ms cubic-bezier(0.22, 1, 0.36, 1), width 280ms cubic-bezier(0.22, 1, 0.36, 1), opacity 180ms ease;
+}
+
+.ms-pill-btn {
+  position: relative;
+  z-index: 1;
+  border: none;
+  background: transparent;
+  color: var(--color-fog);
+  font-family: var(--font-sans);
+  font-size: 12.5px;
+  font-weight: 500;
+  padding: 5px 12px;
+  border-radius: 9999px;
+  cursor: pointer;
+  white-space: nowrap;
+  flex-shrink: 0;
+  transition: color 150ms ease;
+}
+
+.ms-pill-btn:hover {
+  color: var(--color-bone);
+}
+
+.ms-pill-btn.is-active {
+  color: var(--color-paper);
+}
+
+.ms-pill-btn:focus-visible {
+  outline: 1.5px solid var(--color-mist);
+  outline-offset: 2px;
+}
+
+.ms-topbar-cta,
+.ms-topbar-back {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  height: 30px;
+  padding: 0 12px;
+  font-size: 12.5px;
+  text-decoration: none;
+  flex-shrink: 0;
+}
+
+@media (max-width: 900px) {
+  .ms-pill-btn {
+    padding: 5px 9px;
+    font-size: 11.5px;
+  }
+
+  .ms-topbar-cta {
+    display: none;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .ms-pill-indicator {
+    transition: none;
+  }
+}

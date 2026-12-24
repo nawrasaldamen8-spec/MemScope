@@ -1,0 +1,212 @@
+.ms-guide-dialog {
+  margin: auto;
+  padding: 0;
+  width: min(920px, calc(100vw - 32px));
+  max-height: min(86vh, 840px);
+  border: 1px solid var(--color-smoke);
+  border-radius: var(--radius-xl);
+  background: var(--color-carbon);
+  color: var(--color-mist);
+  box-shadow: var(--shadow-xl);
+}
+
+.ms-guide-dialog[open] {
+  display: flex;
+  flex-direction: column;
+}
+
+.ms-guide-dialog:modal {
+  overscroll-behavior: contain;
+}
+
+.ms-guide-dialog::backdrop {
+  background: rgba(8, 9, 10, 0.78);
+  overflow: hidden;
+  overscroll-behavior: contain;
+}
+
+.ms-guide-header {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 16px;
+  padding: 18px 22px;
+  border-bottom: 1px solid var(--color-graphite);
+  background: var(--color-obsidian);
+}
+
+.ms-guide-title {
+  margin: 0;
+  font-size: 20px;
+  font-weight: 510;
+  color: var(--color-paper);
+}
+
+.ms-guide-subtitle {
+  margin: 4px 0 0;
+  font-size: 13px;
+  color: var(--color-fog);
+}
+
+.ms-guide-close {
+  width: 32px;
+  padding: 0;
+  font-size: 14px;
+}
+
+.ms-guide-body {
+  flex: 1;
+  overflow-y: auto;
+  padding: 20px 22px;
+  display: flex;
+  flex-direction: column;
+  gap: 20px;
+}
+
+.ms-guide-body ::deep .ms-guide-section {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.ms-guide-body ::deep .ms-guide-h2 {
+  margin: 0;
+  font-size: 14.5px;
+  font-weight: 510;
+  color: var(--color-paper);
+  padding-bottom: 6px;
+  border-bottom: 1px solid var(--color-graphite);
+}
+
+.ms-guide-body ::deep .ms-guide-text {
+  margin: 0;
+  font-size: 13.5px;
+  line-height: 1.7;
+  color: var(--color-mist);
+}
+
+.ms-guide-body ::deep .ms-guide-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+  gap: 10px;
+}
+
+.ms-guide-body ::deep .ms-guide-item {
+  padding: 12px 14px;
+  border-radius: var(--radius-md);
+  border: 1px solid rgba(255, 255, 255, 0.06);
+  background: rgba(255, 255, 255, 0.02);
+}
+
+.ms-guide-body ::deep .ms-guide-item-head {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin-bottom: 6px;
+  font-size: 13px;
+  font-weight: 510;
+  color: var(--color-paper);
+}
+
+.ms-guide-body ::deep .ms-guide-item p {
+  margin: 0;
+  font-size: 12.5px;
+  line-height: 1.65;
+  color: var(--color-fog);
+}
+
+.ms-guide-body ::deep .ms-guide-tag {
+  font-size: 10.5px;
+  padding: 1px 6px;
+  border-radius: var(--radius-badge);
+  border: 1px solid var(--color-graphite);
+  color: var(--color-mist);
+  background: rgba(255, 255, 255, 0.04);
+}
+
+.ms-guide-body ::deep .ms-guide-legend {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.ms-guide-body ::deep .ms-legend-row {
+  display: flex;
+  align-items: flex-start;
+  gap: 10px;
+  padding: 10px 12px;
+  border-radius: var(--radius-md);
+  border: 1px solid rgba(255, 255, 255, 0.06);
+  background: rgba(255, 255, 255, 0.02);
+  font-size: 13px;
+  line-height: 1.6;
+  color: var(--color-mist);
+}
+
+.ms-guide-body ::deep .ms-legend-dot {
+  flex: 0 0 auto;
+  width: 10px;
+  height: 10px;
+  margin-top: 6px;
+  border-radius: 9999px;
+}
+
+.ms-guide-body ::deep .ms-legend-dot.is-teal { background: var(--color-signal-teal); }
+.ms-guide-body ::deep .ms-legend-dot.is-green { background: var(--color-pulse-green); }
+.ms-guide-body ::deep .ms-legend-dot.is-red { background: var(--color-coral-red); }
+.ms-guide-body ::deep .ms-legend-dot.is-amber { background: var(--color-amber); }
+
+.ms-guide-body ::deep .ms-guide-table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 12.5px;
+  border: 1px solid var(--color-graphite);
+  border-radius: var(--radius-md);
+  overflow: hidden;
+}
+
+.ms-guide-body ::deep .ms-guide-table th,
+.ms-guide-body ::deep .ms-guide-table td {
+  padding: 9px 12px;
+  text-align: left;
+  border-bottom: 1px solid var(--color-graphite);
+}
+
+.ms-guide-body ::deep .ms-guide-table th {
+  background: var(--color-obsidian);
+  color: var(--color-fog);
+  font-weight: 500;
+  font-size: 11.5px;
+}
+
+.ms-guide-body ::deep .ms-guide-table td {
+  color: var(--color-mist);
+}
+
+.ms-guide-body ::deep .ms-guide-table tr:last-child td {
+  border-bottom: none;
+}
+
+.ms-guide-footer {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 12px 22px;
+  border-top: 1px solid var(--color-graphite);
+  background: var(--color-obsidian);
+}
+
+.ms-guide-hint {
+  font-size: 12px;
+  color: var(--color-fog);
+}
+
+.ms-guide-hint kbd {
+  padding: 1px 6px;
+  border-radius: var(--radius-badge);
+  border: 1px solid var(--color-graphite);
+  background: var(--color-carbon);
+  color: var(--color-mist);
+  font-size: 11px;
+}

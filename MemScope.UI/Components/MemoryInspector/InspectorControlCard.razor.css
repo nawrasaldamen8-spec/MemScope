@@ -1,0 +1,74 @@
+.ms-ins-proc-select {
+  flex: 1;
+  min-width: 220px;
+}
+
+.ms-ins-steps {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+  margin-top: 10px;
+  padding-top: 10px;
+  border-top: 1px solid var(--color-graphite);
+  font-size: 12px;
+  color: var(--color-fog);
+}
+
+.ms-ins-step strong {
+  color: var(--color-paper);
+  font-weight: 510;
+}
+
+.ms-ins-step-arrow {
+  color: var(--color-ash);
+}
+
+.ms-ins-disabled-reason {
+  font-size: 12px;
+  color: var(--color-fog);
+  white-space: nowrap;
+}
+
+.ms-ins-scan-row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-end;
+  gap: 10px;
+  margin-top: 10px;
+}
+
+.ms-ins-seg {
+  display: inline-flex;
+  height: 32px;
+  padding: 2px;
+  border-radius: var(--radius-md);
+  border: 1px solid var(--color-graphite);
+  background: var(--color-obsidian);
+}
+
+.ms-ins-seg-btn {
+  border: none;
+  background: transparent;
+  color: var(--color-fog);
+  font-size: 12px;
+  font-weight: 500;
+  padding: 0 10px;
+  border-radius: var(--radius-badge);
+  cursor: pointer;
+}
+
+.ms-ins-seg-btn.is-active {
+  background: var(--color-graphite);
+  color: var(--color-paper);
+}
+
+.ms-ins-seg-btn:focus-visible {
+  outline: 1.5px solid var(--color-mist);
+  outline-offset: 1px;
+}
+
+.ms-ins-seg-btn:disabled {
+  opacity: 0.45;
+  cursor: not-allowed;
+}

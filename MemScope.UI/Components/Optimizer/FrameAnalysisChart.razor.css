@@ -1,0 +1,57 @@
+.ms-chart-card {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.ms-chart-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+
+.ms-chart-readout {
+  font-size: 12px;
+  color: var(--color-mist);
+}
+
+.ms-chart-empty {
+  min-height: 180px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  color: var(--color-ash);
+  font-size: 12.5px;
+}
+
+.ms-chart-svg {
+  display: block;
+  width: 100%;
+  height: auto;
+}
+
+.ms-chart-axis {
+  font-size: 12px;
+  fill: var(--color-fog);
+}
+
+.ms-chart-opt-lbl {
+  font-size: 12px;
+  font-weight: 500;
+  fill: var(--color-pulse-green);
+}
+
+.ms-chart-thrash-lbl {
+  font-size: 12px;
+  fill: var(--color-coral-red);
+}
+
+.ms-chart-pt {
+  cursor: pointer;
+}
+
+.ms-chart-pt:focus-visible {
+  outline: none;
+}

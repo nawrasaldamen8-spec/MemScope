@@ -1,0 +1,52 @@
+<GuideDialogShell @ref="_shell"
+                  DialogId="mon-guide-dialog"
+                  TitleId="mon-guide-title"
+                  Title="System Monitor Guide"
+                  Subtitle="See your PC's live memory usage and manage heavy apps safely">
+    <section class="ms-guide-section">
+        <h2 class="ms-guide-h2">Live Numbers &amp; Charts</h2>
+        <div class="ms-guide-grid">
+            <div class="ms-guide-item">
+                <div class="ms-guide-item-head"><span class="mono">Physical RAM</span></div>
+                <p>How much of your actual RAM sticks are being used right now.</p>
+            </div>
+            <div class="ms-guide-item">
+                <div class="ms-guide-item-head"><span class="mono">Commit Charge</span></div>
+                <p>Total memory apps asked for (RAM + disk backup space).</p>
+            </div>
+            <div class="ms-guide-item">
+                <div class="ms-guide-item-head"><span class="mono">Page Faults / sec</span></div>
+                <p>How often Windows looks up missing data. <strong>Soft</strong> = quick fix in RAM. <strong>Hard</strong> = slow read from disk.</p>
+            </div>
+            <div class="ms-guide-item">
+                <div class="ms-guide-item-head">Health &amp; Controls</div>
+                <p><strong>Stable</strong> = smooth. <strong>Pressure</strong> = getting full. <strong>Thrashing</strong> = low RAM, heavy disk use. Use <span class="mono">Pause</span>, <span class="mono">Interval</span>, or <span class="mono">Reset</span> at the top.</p>
+            </div>
+        </div>
+    </section>
+
+    <section class="ms-guide-section">
+        <h2 class="ms-guide-h2">Top 10 Apps Table</h2>
+        <div class="ms-guide-grid">
+            <div class="ms-guide-item">
+                <div class="ms-guide-item-head"><span class="mono">Freeze &amp; free RAM</span> / <span class="mono">Resume</span></div>
+                <p>Freezes an app and frees its RAM without closing it. Paused apps stay <strong>pinned at the top</strong> (amber) so you can always click <strong>Resume</strong>.</p>
+            </div>
+            <div class="ms-guide-item">
+                <div class="ms-guide-item-head"><span class="mono">Kill</span> &amp; <span class="mono">Protected</span></div>
+                <p><strong>Kill</strong> asks twice (<span class="mono">Kill → Confirm?</span>) so you don't close an app by mistake. Vital Windows apps are <span class="mono">Protected</span>.</p>
+            </div>
+            <div class="ms-guide-item">
+                <div class="ms-guide-item-head"><span class="mono">Lock Order</span></div>
+                <p>Rows stop jumping when your mouse is over the table. Click <strong>Lock Order</strong> to keep them fixed even after moving away.</p>
+            </div>
+        </div>
+    </section>
+</GuideDialogShell>
+
+@code {
+    private GuideDialogShell? _shell;
+
+    public Task ShowAsync() =>
+        _shell is not null ? _shell.ShowAsync() : Task.CompletedTask;
+}

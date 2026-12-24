@@ -1,0 +1,43 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 256 256" width="256" height="256">
+  
+  <rect x="8" y="8" width="240" height="240" rx="52" fill="#0d0d0d" stroke="#e5e7eb" stroke-width="6" />
+
+  
+  <g transform="translate(128,128) rotate(-45)" stroke="#e5e7eb" stroke-linecap="round" stroke-linejoin="round">
+    
+    
+    <g stroke-width="6">
+      <line x1="-50" y1="-54" x2="-50" y2="-70" />
+      <line x1="-30" y1="-54" x2="-30" y2="-70" />
+      <line x1="-10" y1="-54" x2="-10" y2="-70" />
+      <line x1="10" y1="-54" x2="10" y2="-70" />
+      <line x1="30" y1="-54" x2="30" y2="-70" />
+      <line x1="50" y1="-54" x2="50" y2="-70" />
+    </g>
+
+    
+    <g stroke-width="6">
+      <line x1="-50" y1="54" x2="-50" y2="70" />
+      <line x1="-30" y1="54" x2="-30" y2="70" />
+      <line x1="-10" y1="54" x2="-10" y2="70" />
+      <line x1="10" y1="54" x2="10" y2="70" />
+      <line x1="30" y1="54" x2="30" y2="70" />
+      <line x1="50" y1="54" x2="50" y2="70" />
+    </g>
+
+    
+    <rect x="-72" y="-52" width="144" height="104" rx="14" fill="#0d0d0d" stroke-width="6" />
+
+    
+    <rect x="-56" y="-36" width="112" height="72" rx="6" fill="none" stroke-width="4.5" />
+
+    
+    <line x1="-68" y1="-48" x2="-56" y2="-36" stroke-width="3.5" />
+    <line x1="68" y1="-48" x2="56" y2="-36" stroke-width="3.5" />
+    <line x1="-68" y1="48" x2="-56" y2="36" stroke-width="3.5" />
+    <line x1="68" y1="48" x2="56" y2="36" stroke-width="3.5" />
+
+    
+    <path d="M -30 20 L -30 -20 L 0 4 L 30 -20 L 30 20" fill="none" stroke="#e5e7eb" stroke-width="6.5" />
+  </g>
+</svg>

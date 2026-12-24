@@ -1,0 +1,232 @@
+@using System.Globalization
+@using MemScope.Core.Models.Simulation
+
+<section class="ms-card ms-ctrl-card" aria-label="EAT and Optimizer configuration">
+    <button type="button"
+            class="ms-help-btn"
+            aria-label="Algorithms and EAT Guide"
+            aria-haspopup="dialog"
+            title="Algorithms &amp; EAT Guide"
+            @onclick="OnOpenGuide">?</button>
+
+    <div class="ms-control-bar ms-opt-primary-row">
+        <div class="ms-opt-primary-fields">
+            <div class="ms-field">
+                <label class="ms-label" for="opt-preset">Preset</label>
+                <select id="opt-preset"
+                        class="ms-select"
+                        value="@(ActivePreset?.ToString() ?? string.Empty)"
+                        @onchange="HandlePresetSelected">
+                    @if (ActivePreset is null)
+                    {
+                        <option value="" disabled>Custom</option>
+                    }
+                    <option value="@WorkloadPreset.LocalityOfReference">Locality</option>
+                    <option value="@WorkloadPreset.Thrashing">Thrashing</option>
+                    <option value="@WorkloadPreset.BeladysAnomaly">Belady's Anomaly</option>
+                </select>
+            </div>
+
+            <div class="ms-field">
+                <label class="ms-label" for="opt-algo">Algorithm</label>
+                <select id="opt-algo"
+                        class="ms-select"
+                        value="@Config.Algorithm"
+                        @onchange="HandleAlgorithmChanged">
+                    <option value="@ReplacementAlgorithm.Lru">LRU</option>
+                    <option value="@ReplacementAlgorithm.Fifo">FIFO</option>
+                    <option value="@ReplacementAlgorithm.Optimal">Optimal</option>
+                </select>
+            </div>
+
+            <div class="ms-field">
+                <label class="ms-label" for="opt-frames">Frames</label>
+                <input id="opt-frames"
+                       type="number"
+                       min="1"
+                       max="20"
+                       class="ms-input ms-opt-num mono"
+                       value="@Config.FrameCount"
+                       @oninput="HandleFramesChanged" />
+            </div>
+        </div>
+
+        <button type="button"
+                class="ms-btn-ghost ms-opt-adv-toggle @(_showAdvanced ? "is-open" : "")"
+                aria-expanded="@_showAdvanced"
+                aria-controls="opt-advanced-panel"
+                @onclick="ToggleAdvanced">
+            <span>Advanced</span>
+            <span class="ms-opt-adv-chevron" aria-hidden="true">▾</span>
+        </button>
+    </div>
+
+    @if (_showAdvanced)
+    {
+        <div id="opt-advanced-panel" class="ms-opt-advanced">
+            <div class="ms-field ms-opt-ref-field">
+                <label class="ms-label" for="opt-ref">
+                    Reference (@(InputIsPageNumbers ? "Pages" : "Addresses"))
+                </label>
+                <div class="ms-ref-group">
+                    <input id="opt-ref"
+                           type="text"
+                           class="ms-input ms-input-ref mono"
+                           value="@ReferenceInput"
+                           @oninput="HandleReferenceTextChanged" />
+                    <button type="button"
+                            class="ms-btn-ghost"
+                            @onclick="OnToggleInputMode"
+                            title="Switch Pages / Addresses">
+                        @(InputIsPageNumbers ? "Pages" : "Addr")
+                    </button>
+                </div>
+            </div>
+
+            <div class="ms-opt-params">
+                <div class="ms-field">
+                    <label class="ms-label" for="opt-tlb-size">TLB Size</label>
+                    <input id="opt-tlb-size"
+                           type="number"
+                           min="0"
+                           max="8"
+                           class="ms-input ms-opt-num mono"
+                           value="@Config.TlbSize"
+                           @oninput="HandleTlbSizeChanged" />
+                </div>
+
+                <div class="ms-field">
+                    <label class="ms-label" for="opt-tlb-ns">TLB (ns)</label>
+                    <input id="opt-tlb-ns"
+                           type="number"
+                           min="0"
+                           step="1"
+                           class="ms-input ms-opt-lat mono"
+                           disabled="@(Config.TlbSize == 0)"
+                           title="@(Config.TlbSize == 0 ? "TLB is disabled when TLB Size is 0" : "TLB lookup latency in nanoseconds")"
+                           value="@FormatNum(Config.TlbAccessTimeNs)"
+                           @oninput="HandleTlbNsChanged" />
+                </div>
+
+                <div class="ms-field">
+                    <label class="ms-label" for="opt-ram-ns">RAM (ns)</label>
+                    <input id="opt-ram-ns"
+                           type="number"
+                           min="0"
+                           step="10"
+                           class="ms-input ms-opt-lat mono"
+                           value="@FormatNum(Config.RamAccessTimeNs)"
+                           @oninput="HandleRamNsChanged" />
+                </div>
+
+                <div class="ms-field">
+                    <label class="ms-label" for="opt-fault-ns">Fault (ns)</label>
+                    <input id="opt-fault-ns"
+                           type="number"
+                           min="0"
+                           step="1000"
+                           class="ms-input ms-opt-fault mono"
+                           value="@FormatNum(Config.PageFaultTimeNs)"
+                           @oninput="HandleFaultNsChanged" />
+                </div>
+
+                <div class="ms-field">
+                    <label class="ms-label" for="opt-max-frames">Max Frames</label>
+                    <input id="opt-max-frames"
+                           type="number"
+                           min="2"
+                           max="20"
+                           class="ms-input ms-opt-num mono"
+                           value="@MaxFramesToTest"
+                           @oninput="HandleMaxFramesChanged" />
+                </div>
+            </div>
+
+            @if (!string.IsNullOrWhiteSpace(InputError))
+            {
+                <div class="ms-error-text ms-opt-err">@InputError</div>
+            }
+        </div>
+    }
+</section>
+
+@code {
+    private bool _showAdvanced;
+
+    [Parameter, EditorRequired] public SimulationConfig Config { get; set; } = default!;
+    [Parameter] public WorkloadPreset? ActivePreset { get; set; }
+    [Parameter] public int MaxFramesToTest { get; set; } = 10;
+    [Parameter] public string ReferenceInput { get; set; } = string.Empty;
+    [Parameter] public bool InputIsPageNumbers { get; set; } = true;
+    [Parameter] public string? InputError { get; set; }
+
+    [Parameter] public EventCallback<WorkloadPreset> OnLoadPreset { get; set; }
+    [Parameter] public EventCallback<string> OnReferenceInputChanged { get; set; }
+    [Parameter] public EventCallback OnToggleInputMode { get; set; }
+    [Parameter] public EventCallback OnOpenGuide { get; set; }
+    [Parameter] public EventCallback<(ReplacementAlgorithm Algo, int Frames, int TlbSize, double TlbNs, double RamNs, double FaultNs, int MaxFrames)> OnParamsChanged { get; set; }
+
+    private void ToggleAdvanced() => _showAdvanced = !_showAdvanced;
+
+    private static string FormatNum(double value) => value.ToString("0.####", CultureInfo.InvariantCulture);
+
+    private Task HandlePresetSelected(ChangeEventArgs e) =>
+        Enum.TryParse<WorkloadPreset>(e.Value?.ToString(), out var preset)
+            ? OnLoadPreset.InvokeAsync(preset)
+            : Task.CompletedTask;
+
+    private Task HandleReferenceTextChanged(ChangeEventArgs e) =>
+        OnReferenceInputChanged.InvokeAsync(e.Value?.ToString() ?? string.Empty);
+
+    private Task HandleAlgorithmChanged(ChangeEventArgs e) =>
+        Enum.TryParse<ReplacementAlgorithm>(e.Value?.ToString(), out var algo)
+            ? EmitParams(algo: algo)
+            : Task.CompletedTask;
+
+    private Task HandleFramesChanged(ChangeEventArgs e) =>
+        int.TryParse(e.Value?.ToString(), NumberStyles.Integer, CultureInfo.InvariantCulture, out int frames)
+            ? EmitParams(frames: frames)
+            : Task.CompletedTask;
+
+    private Task HandleTlbSizeChanged(ChangeEventArgs e) =>
+        int.TryParse(e.Value?.ToString(), NumberStyles.Integer, CultureInfo.InvariantCulture, out int tlb)
+            ? EmitParams(tlbSize: tlb)
+            : Task.CompletedTask;
+
+    private Task HandleTlbNsChanged(ChangeEventArgs e) =>
+        double.TryParse(e.Value?.ToString(), NumberStyles.Float, CultureInfo.InvariantCulture, out double tlbNs)
+            ? EmitParams(tlbNs: tlbNs)
+            : Task.CompletedTask;
+
+    private Task HandleRamNsChanged(ChangeEventArgs e) =>
+        double.TryParse(e.Value?.ToString(), NumberStyles.Float, CultureInfo.InvariantCulture, out double ramNs)
+            ? EmitParams(ramNs: ramNs)
+            : Task.CompletedTask;
+
+    private Task HandleFaultNsChanged(ChangeEventArgs e) =>
+        double.TryParse(e.Value?.ToString(), NumberStyles.Float, CultureInfo.InvariantCulture, out double faultNs)
+            ? EmitParams(faultNs: faultNs)
+            : Task.CompletedTask;
+
+    private Task HandleMaxFramesChanged(ChangeEventArgs e) =>
+        int.TryParse(e.Value?.ToString(), NumberStyles.Integer, CultureInfo.InvariantCulture, out int maxF)
+            ? EmitParams(maxFrames: maxF)
+            : Task.CompletedTask;
+
+    private Task EmitParams(
+        ReplacementAlgorithm? algo = null,
+        int? frames = null,
+        int? tlbSize = null,
+        double? tlbNs = null,
+        double? ramNs = null,
+        double? faultNs = null,
+        int? maxFrames = null) =>
+        OnParamsChanged.InvokeAsync((
+            algo ?? Config.Algorithm,
+            frames ?? Config.FrameCount,
+            tlbSize ?? Config.TlbSize,
+            tlbNs ?? Config.TlbAccessTimeNs,
+            ramNs ?? Config.RamAccessTimeNs,
+            faultNs ?? Config.PageFaultTimeNs,
+            maxFrames ?? MaxFramesToTest));
+}

@@ -1,0 +1,84 @@
+@using System.Globalization
+@using MemScope.Core.Models.Simulation
+
+<section class="ms-card ms-table-card" aria-label="Frame count analysis table">
+    <div class="ms-rec-bar">
+        <span class="ms-rec-text">
+            @(Analysis?.RecommendationSummary ?? "Run a workload to generate frame recommendations.")
+        </span>
+
+        @if (Analysis is not null)
+        {
+            bool isApplied = CurrentFrameCount == Analysis.RecommendedOptimalFrames;
+            <button type="button"
+                    class="@(isApplied ? "ms-btn-ghost" : "ms-btn-primary")"
+                    disabled="@isApplied"
+                    @onclick="OnApplyOptimal">
+                @(isApplied ? "Applied" : $"Apply Optimal Frames ({Analysis.RecommendedOptimalFrames})")
+            </button>
+        }
+    </div>
+
+    @if (Analysis is not null && Analysis.Points.Count > 0)
+    {
+        <div class="ms-opt-table-wrap">
+            <table class="ms-opt-table">
+                <thead>
+                    <tr>
+                        <th>Frames</th>
+                        <th>Faults</th>
+                        <th>Fault %</th>
+                        <th>EAT (ns)</th>
+                        <th>Status</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    @foreach (FrameAnalysisPoint pt in Analysis.Points)
+                    {
+                        bool isOptimal = pt.FrameCount == Analysis.RecommendedOptimalFrames;
+                        bool isThrashing = Analysis.ThrashingThresholdFrames is int t && pt.FrameCount <= t;
+                        bool isCurrent = pt.FrameCount == CurrentFrameCount;
+                        bool isHighlighted = HighlightedFrameCount == pt.FrameCount;
+
+                        <tr class="@(isCurrent ? "is-current" : "") @(isHighlighted ? "is-hovered" : "")"
+                            @onmouseenter="() => OnHoverFrame.InvokeAsync(pt.FrameCount)"
+                            @onmouseleave="() => OnHoverFrame.InvokeAsync(null)"
+                            @onclick="() => OnSelectFrame.InvokeAsync(pt.FrameCount)">
+                            <td class="mono">@pt.FrameCount</td>
+                            <td class="mono">@pt.PageFaults</td>
+                            <td class="mono">@pt.PageFaultRate.ToString("P1", CultureInfo.InvariantCulture)</td>
+                            <td class="mono">@pt.EffectiveAccessTimeNs.ToString("N1", CultureInfo.InvariantCulture)</td>
+                            <td>
+                                @if (isOptimal)
+                                {
+                                    <span class="ms-badge ms-badge-green">Optimal</span>
+                                }
+                                else if (isThrashing)
+                                {
+                                    <span class="ms-badge ms-badge-red">Thrashing</span>
+                                }
+                                else if (isCurrent)
+                                {
+                                    <span class="ms-badge ms-badge-teal">Current</span>
+                                }
+                                else
+                                {
+                                    <span class="ms-status-muted">--</span>
+                                }
+                            </td>
+                        </tr>
+                    }
+                </tbody>
+            </table>
+        </div>
+    }
+</section>
+
+@code {
+    [Parameter] public FrameAnalysisResult? Analysis { get; set; }
+    [Parameter] public int CurrentFrameCount { get; set; }
+    [Parameter] public int? HighlightedFrameCount { get; set; }
+    [Parameter] public EventCallback OnApplyOptimal { get; set; }
+    [Parameter] public EventCallback<int?> OnHoverFrame { get; set; }
+    [Parameter] public EventCallback<int> OnSelectFrame { get; set; }
+}

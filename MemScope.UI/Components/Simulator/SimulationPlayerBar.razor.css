@@ -1,0 +1,194 @@
+.ms-player-bar {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.ms-scrubber-row {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+
+.ms-scrubber {
+  flex: 1;
+  appearance: none;
+  -webkit-appearance: none;
+  height: 6px;
+  border-radius: 9999px;
+  background: linear-gradient(
+    to right,
+    var(--color-mist) 0%,
+    var(--color-mist) var(--scrub-pct, 0%),
+    var(--color-graphite) var(--scrub-pct, 0%),
+    var(--color-graphite) 100%
+  );
+  cursor: pointer;
+}
+
+.ms-scrubber::-webkit-slider-thumb {
+  -webkit-appearance: none;
+  width: 14px;
+  height: 14px;
+  border-radius: 9999px;
+  background: var(--color-mist);
+  border: 2px solid var(--color-void);
+  cursor: pointer;
+}
+
+.ms-scrubber::-moz-range-thumb {
+  width: 14px;
+  height: 14px;
+  border-radius: 9999px;
+  background: var(--color-mist);
+  border: 2px solid var(--color-void);
+  cursor: pointer;
+}
+
+.ms-scrubber:focus-visible {
+  outline: 1.5px solid var(--color-mist);
+  outline-offset: 3px;
+}
+
+.ms-scrubber-time {
+  font-size: 12px;
+  color: var(--color-fog);
+  min-width: 56px;
+  text-align: right;
+}
+
+.ms-player-controls {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+}
+
+.ms-player-right {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 12px;
+}
+
+.ms-follow-toggle {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  font-size: 12px;
+  padding: 6px 10px;
+}
+
+.ms-follow-toggle.is-active {
+  border-color: var(--color-signal-teal);
+  color: var(--color-paper);
+  background: rgba(2, 184, 204, 0.12);
+}
+
+.ms-step-narration {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  padding: 7px 11px;
+  border-radius: var(--radius-md);
+  background: var(--color-obsidian);
+  border: 1px solid var(--color-graphite);
+  font-size: 13px;
+  line-height: 1.4;
+  color: var(--color-bone);
+}
+
+.ms-narration-dot {
+  width: 8px;
+  height: 8px;
+  border-radius: 9999px;
+  background: var(--color-ash);
+  flex-shrink: 0;
+}
+
+.ms-step-narration.is-hit {
+  border-color: rgba(39, 166, 68, 0.35);
+}
+.ms-step-narration.is-hit .ms-narration-dot {
+  background: var(--color-pulse-green);
+}
+
+.ms-step-narration.is-page-hit {
+  border-color: rgba(2, 184, 204, 0.35);
+}
+.ms-step-narration.is-page-hit .ms-narration-dot {
+  background: var(--color-signal-teal);
+}
+
+.ms-step-narration.is-fault {
+  border-color: rgba(235, 87, 87, 0.38);
+}
+.ms-step-narration.is-fault .ms-narration-dot {
+  background: var(--color-coral-red);
+}
+
+.ms-narration-text {
+  min-width: 0;
+}
+
+.ms-play-toggle {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  min-width: 82px;
+  justify-content: center;
+}
+
+.ms-play-toggle.is-playing {
+  border-color: var(--color-signal-teal);
+  color: var(--color-paper);
+  background: rgba(2, 184, 204, 0.1);
+}
+
+.ms-play-toggle.is-paused {
+  border-color: var(--color-amber);
+  color: var(--color-paper);
+  background: rgba(245, 158, 11, 0.12);
+}
+
+.ms-status-dot {
+  width: 6px;
+  height: 6px;
+  border-radius: 9999px;
+  background: var(--color-ash);
+}
+
+.ms-follow-toggle.is-active .ms-status-dot,
+.ms-play-toggle.is-playing .ms-status-dot {
+  background: var(--color-signal-teal);
+}
+
+.ms-play-toggle.is-paused .ms-status-dot {
+  background: var(--color-amber);
+}
+
+.ms-speed-control {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  min-width: 190px;
+}
+
+.ms-speed-slider {
+  flex: 1;
+  min-width: 100px;
+  max-width: 160px;
+}
+
+.ms-speed-value {
+  font-size: 12px;
+  color: var(--color-mist);
+  min-width: 38px;
+  text-align: right;
+  font-variant-numeric: tabular-nums;
+}
+
+.ms-speed-paused {
+  color: var(--color-ash);
+}

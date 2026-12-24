@@ -1,0 +1,128 @@
+<section class="ms-card">
+    <div class="ms-trace-header">
+        <div class="ms-label">
+            <TermHint Label="Execution Trace" Hint="Step-by-step history of every memory request reached so far. Hover any chip to see why it hit or missed." />
+            @if (Result is not null)
+            {
+                <span class="mono ms-trace-count">
+                    @(ActiveStepIndex + 1)/@(Result.Summary.TotalAccesses) steps · @FaultsSoFar @(FaultsSoFar == 1 ? "fault" : "faults") so far (@(Result.Summary.PageFaults) total) · <TermHint Label="EAT" Hint="Average wait time per request across this run. Lower is faster." /> @FormatEat(Result.Eat.EffectiveAccessTimeNs)
+                </span>
+            }
+        </div>
+
+        <div class="ms-ref-group">
+            <button type="button" class="ms-btn-ghost" disabled="@(Result is null)" @onclick="OnExportCsv">Export CSV</button>
+            <button type="button" class="ms-btn-ghost" disabled="@(Result is null)" @onclick="OnExportJson">Export JSON</button>
+        </div>
+    </div>
+
+    <div class="ms-trace-strip" role="list" aria-label="Reached simulation steps">
+        @foreach (SimulationStep step in ReachedSteps)
+        {
+            bool active = step.StepIndex == ActiveStepIndex;
+            string anchorName = GetAnchorName(step.StepIndex);
+
+            <div role="listitem"
+                 tabindex="0"
+                 aria-current="@(active ? "step" : null)"
+                 class="ms-trace-chip @(active ? "ms-trace-chip-active" : string.Empty)"
+                 style="anchor-name:@anchorName;"
+                 @onclick="() => OnSelectStep.InvokeAsync(step.StepIndex)"
+                 @onkeydown="e => HandleChipKeyDown(e, step.StepIndex)"
+                 @onmouseenter="() => SetHoveredStep(step)"
+                 @onmouseleave="ClearHoveredStep"
+                 @onfocusin="() => SetHoveredStep(step)"
+                 @onfocusout="ClearHoveredStep">
+                <div class="ms-trace-chip-top mono">
+                    <span>#@(step.StepIndex + 1)</span>
+                    <span>0x@(step.VirtualAddress.ToString("X"))</span>
+                </div>
+                <div class="ms-trace-chip-bottom">
+                    <span class="mono ms-trace-map">P@(step.PageNumber) -&gt; F@(step.FrameNumber)</span>
+                    <span class="ms-badge @GetBadgeClass(step.Outcome)">@GetShortOutcome(step.Outcome)</span>
+                </div>
+            </div>
+        }
+    </div>
+
+    @if (_hoveredStep is not null)
+    {
+        <div class="ms-chip-tooltip"
+             role="tooltip"
+             style="position-anchor:@GetAnchorName(_hoveredStep.StepIndex);">
+            <div class="ms-chip-tooltip-head">
+                <span class="ms-badge @GetBadgeClass(_hoveredStep.Outcome)">@GetShortOutcome(_hoveredStep.Outcome)</span>
+                <span class="mono ms-eat-readout">@(_hoveredStep.AccessTimeNs.ToString("N0", System.Globalization.CultureInfo.InvariantCulture)) ns</span>
+            </div>
+            <div class="ms-chip-tooltip-body">@_hoveredStep.Narrative</div>
+        </div>
+    }
+</section>
+
+@code {
+    private SimulationStep? _hoveredStep;
+
+    [Parameter]
+    public SimulationResult? Result { get; set; }
+
+    [Parameter]
+    public int ActiveStepIndex { get; set; }
+
+    [Parameter]
+    public EventCallback<int> OnSelectStep { get; set; }
+
+    [Parameter]
+    public EventCallback OnExportCsv { get; set; }
+
+    [Parameter]
+    public EventCallback OnExportJson { get; set; }
+
+    private IEnumerable<SimulationStep> ReachedSteps
+    {
+        get
+        {
+            if (Result is null || Result.Steps.Count == 0)
+            {
+                return [];
+            }
+
+            int reachedCount = Math.Clamp(ActiveStepIndex + 1, 1, Result.Steps.Count);
+            return Result.Steps.Take(reachedCount);
+        }
+    }
+
+    private int FaultsSoFar => ReachedSteps.Count(s => s.Outcome == StepOutcome.PageFault);
+
+    private static string FormatEat(double ns) => ns >= 1_000_000.0
+        ? $"{(ns / 1_000_000.0).ToString("0.00", System.Globalization.CultureInfo.InvariantCulture)} ms"
+        : $"{ns.ToString("N0", System.Globalization.CultureInfo.InvariantCulture)} ns";
+
+    private static string GetAnchorName(int stepIndex) => $"--trace-chip-{stepIndex}";
+    private void SetHoveredStep(SimulationStep step) => _hoveredStep = step;
+    private void ClearHoveredStep() => _hoveredStep = null;
+
+    private Task HandleChipKeyDown(KeyboardEventArgs e, int stepIndex)
+    {
+        if (e.Key is "Enter" or " ")
+        {
+            return OnSelectStep.InvokeAsync(stepIndex);
+        }
+        return Task.CompletedTask;
+    }
+
+    private static string GetShortOutcome(StepOutcome outcome) => outcome switch
+    {
+        StepOutcome.TlbHit => "TLB HIT",
+        StepOutcome.PageHit => "PAGE HIT",
+        StepOutcome.PageFault => "FAULT",
+        _ => outcome.ToString()
+    };
+
+    private static string GetBadgeClass(StepOutcome outcome) => outcome switch
+    {
+        StepOutcome.TlbHit => "ms-badge-green",
+        StepOutcome.PageHit => "ms-badge-teal",
+        StepOutcome.PageFault => "ms-badge-red",
+        _ => "ms-badge-teal"
+    };
+}

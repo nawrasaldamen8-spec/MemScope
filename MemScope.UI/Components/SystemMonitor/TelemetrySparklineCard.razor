@@ -1,0 +1,55 @@
+@using System.Globalization
+@using MemScope.UI.State
+
+<section class="ms-card ms-spark-card" aria-label="@Title">
+    <div class="ms-spark-head">
+        <span class="ms-label">@Title</span>
+        <div class="mono ms-spark-stats">
+            <span>Now @(Layout.Current.ToString(FormatPattern, CultureInfo.InvariantCulture))@Unit</span>
+            <span>Peak @(Layout.Peak.ToString(FormatPattern, CultureInfo.InvariantCulture))@Unit</span>
+        </div>
+    </div>
+
+    <svg class="ms-spark-svg"
+         viewBox="0 0 460 140"
+         role="img"
+         aria-label="@($"{Title} trend chart")">
+        <line x1="6" y1="@TelemetryChartGeometry.Fmt(Layout.GridTopY)" x2="454" y2="@TelemetryChartGeometry.Fmt(Layout.GridTopY)" stroke="var(--color-graphite)" stroke-width="1" />
+        <line x1="6" y1="@TelemetryChartGeometry.Fmt(Layout.GridMidY)" x2="454" y2="@TelemetryChartGeometry.Fmt(Layout.GridMidY)" stroke="var(--color-graphite)" stroke-width="1" />
+        <line x1="6" y1="@TelemetryChartGeometry.Fmt(Layout.GridBotY)" x2="454" y2="@TelemetryChartGeometry.Fmt(Layout.GridBotY)" stroke="var(--color-graphite)" stroke-width="1" />
+
+        <g class="ms-spark-axis mono">
+            <text x="10" y="@TelemetryChartGeometry.Fmt(Layout.GridTopY - 4)">@Layout.MaxY.ToString("0", CultureInfo.InvariantCulture)</text>
+            <text x="10" y="@TelemetryChartGeometry.Fmt(Layout.GridBotY - 4)">0</text>
+        </g>
+
+        @if (Layout.IsSinglePoint)
+        {
+            <circle cx="@TelemetryChartGeometry.Fmt(Layout.SingleX)"
+                    cy="@TelemetryChartGeometry.Fmt(Layout.SingleY)"
+                    r="3.5"
+                    fill="@StrokeColor" />
+        }
+        else if (!string.IsNullOrEmpty(Layout.PolylinePoints))
+        {
+            <polyline points="@Layout.PolylinePoints"
+                      fill="none"
+                      stroke="@StrokeColor"
+                      stroke-width="1.75"
+                      stroke-linecap="round"
+                      stroke-linejoin="round" />
+        }
+    </svg>
+</section>
+
+@code {
+    [Parameter, EditorRequired] public string Title { get; set; } = string.Empty;
+    [Parameter, EditorRequired] public IReadOnlyList<double> Values { get; set; } = [];
+    [Parameter] public string StrokeColor { get; set; } = "var(--color-signal-teal)";
+    [Parameter] public double? FixedMaxY { get; set; }
+    [Parameter] public string Unit { get; set; } = string.Empty;
+    [Parameter] public string FormatPattern { get; set; } = "0.0";
+
+    private TelemetryChartGeometry.SparklineLayout Layout =>
+        TelemetryChartGeometry.BuildSparkline(Values, 0.0, FixedMaxY);
+}

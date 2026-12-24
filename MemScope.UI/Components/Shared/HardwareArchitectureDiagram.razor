@@ -1,0 +1,222 @@
+@using MemScope.UI.State
+@implements IAsyncDisposable
+@inject IJSRuntime JS
+
+<section @ref="_stageRef" class="hw-stage" aria-label="Interactive Virtual Memory Hardware Diagram">
+    @if (ShowInlineControls)
+    {
+        <div class="hw-inline-bar">
+            <label class="hw-inline-ctrl">
+                <span class="ms-label">TLB Size</span>
+                <input type="number" min="0" max="8" class="ms-input hw-mini-input mono"
+                       aria-label="TLB Size"
+                       value="@TlbSize" @onchange="HandleTlbSizeChanged" />
+            </label>
+            <label class="hw-inline-ctrl">
+                <span class="ms-label">RAM Frames</span>
+                <input type="number" min="1" max="16" class="ms-input hw-mini-input mono"
+                       aria-label="RAM Frames"
+                       value="@FrameCount" @onchange="HandleFrameCountChanged" />
+            </label>
+            <label class="hw-inline-ctrl">
+                <span class="ms-label">Algorithm</span>
+                <select class="ms-select hw-mini-select" aria-label="Replacement Algorithm"
+                        value="@Algorithm" @onchange="HandleAlgorithmChanged">
+                    <option value="@ReplacementAlgorithm.Lru">LRU</option>
+                    <option value="@ReplacementAlgorithm.Fifo">FIFO</option>
+                    <option value="@ReplacementAlgorithm.Optimal">Optimal</option>
+                </select>
+            </label>
+        </div>
+    }
+
+    <div class="hw-canvas-wrap">
+        <canvas @ref="_canvasRef"
+                class="hw-canvas"
+                role="img"
+                aria-label="@AccessibleSummary"></canvas>
+    </div>
+
+    <div class="sr-only" role="group" aria-label="Disk Swap Pages">
+        @for (int p = 0; p < 8; p++)
+        {
+            int pageNum = p;
+            <button type="button" @onclick="() => OnAppendPage.InvokeAsync(pageNum)">
+                Append Page @pageNum to Reference String
+            </button>
+        }
+    </div>
+</section>
+
+@code {
+    private ElementReference _stageRef;
+    private ElementReference _canvasRef;
+    private IJSObjectReference? _sceneModule;
+    private IJSObjectReference? _sceneHandle;
+    private DotNetObjectReference<HardwareArchitectureDiagram>? _dotNetRef;
+    private SimulationStep? _lastStepRef;
+    private int _lastTlbSize;
+    private int _lastFrameCount;
+    private ReplacementAlgorithm _lastAlgorithm;
+    private double _lastSpeedMultiplier;
+    private bool _lastFollowCamera;
+    private bool _lastIsPaused;
+
+    [Parameter] public SimulationStep? Step { get; set; }
+    [Parameter] public int TlbSize { get; set; } = 2;
+    [Parameter] public int FrameCount { get; set; } = 3;
+    [Parameter] public ReplacementAlgorithm Algorithm { get; set; } = ReplacementAlgorithm.Lru;
+    [Parameter] public double SpeedMultiplier { get; set; } = 1.0;
+    [Parameter] public bool FollowCamera { get; set; }
+    [Parameter] public bool IsPaused { get; set; }
+    [Parameter] public bool ShowInlineControls { get; set; } = true;
+
+    [Parameter] public EventCallback<int> OnTlbSizeChanged { get; set; }
+    [Parameter] public EventCallback<int> OnFrameCountChanged { get; set; }
+    [Parameter] public EventCallback<ReplacementAlgorithm> OnAlgorithmChanged { get; set; }
+    [Parameter] public EventCallback<bool> OnFollowCameraChanged { get; set; }
+    [Parameter] public EventCallback<int> OnAppendPage { get; set; }
+
+    private string AccessibleSummary => Step is null
+        ? "Simulator idle."
+        : $"Step {Step.StepIndex + 1}: {Step.Outcome} for Page {Step.PageNumber} mapped to Frame {Step.FrameNumber}.";
+
+    [JSInvokable]
+    public Task HandleDiskPageClick(int pageNumber) =>
+        pageNumber is >= 0 and < 8
+            ? OnAppendPage.InvokeAsync(pageNumber)
+            : Task.CompletedTask;
+
+    [JSInvokable]
+    public Task HandleFollowCameraInterrupted() =>
+        FollowCamera ? OnFollowCameraChanged.InvokeAsync(false) : Task.CompletedTask;
+
+    protected override async Task OnAfterRenderAsync(bool firstRender)
+    {
+        if (firstRender)
+        {
+            SnapshotState();
+            _dotNetRef = DotNetObjectReference.Create(this);
+            _sceneModule = await JS.InvokeAsync<IJSObjectReference>("import", "./_content/MemScope.UI/js/hwThreeScene.js");
+            _sceneHandle = await _sceneModule.InvokeAsync<IJSObjectReference>(
+                "createScene", _canvasRef, _stageRef, _dotNetRef, BuildDto());
+            return;
+        }
+
+        if (_sceneHandle is not null && HasStateChanged())
+        {
+            SnapshotState();
+            await _sceneHandle.InvokeVoidAsync("updateStep", BuildDto());
+        }
+    }
+
+    private bool HasStateChanged() =>
+        !ReferenceEquals(Step, _lastStepRef)
+        || TlbSize != _lastTlbSize
+        || FrameCount != _lastFrameCount
+        || Algorithm != _lastAlgorithm
+        || Math.Abs(SpeedMultiplier - _lastSpeedMultiplier) > 0.0001
+        || FollowCamera != _lastFollowCamera
+        || IsPaused != _lastIsPaused;
+
+    private void SnapshotState()
+    {
+        _lastStepRef = Step;
+        _lastTlbSize = TlbSize;
+        _lastFrameCount = FrameCount;
+        _lastAlgorithm = Algorithm;
+        _lastSpeedMultiplier = SpeedMultiplier;
+        _lastFollowCamera = FollowCamera;
+        _lastIsPaused = IsPaused;
+    }
+
+    private DiagramSceneDto BuildDto()
+    {
+        double baseSegmentMs = SimulationTiming.GetBaseSegmentMs(Step?.Outcome ?? StepOutcome.TlbHit);
+        double clampedSpeed = SimulationTiming.ClampSpeed(SpeedMultiplier);
+        return new DiagramSceneDto(
+            Step?.StepIndex ?? -1,
+            Step?.Outcome.ToString() ?? "Idle",
+            Step?.VirtualAddress ?? 0,
+            Step?.PageNumber ?? 0,
+            Step?.Offset ?? 0,
+            Step?.FrameNumber ?? 0,
+            Step?.EvictedPageNumber,
+            TlbSize,
+            FrameCount,
+            Algorithm.ToString().ToUpperInvariant(),
+            Step?.TlbSnapshot.Select(t => new TlbEntryDto(t.PageNumber, t.FrameNumber)).ToArray() ?? [],
+            Step?.PageTableSnapshot.Select(p => new PageTableEntryDto(p.PageNumber, p.IsValid, p.FrameNumber)).ToArray() ?? [],
+            Step?.FramesSnapshot.Select(f => new FrameEntryDto(f.FrameNumber, f.PageNumber)).ToArray() ?? [],
+            (int)Math.Round(baseSegmentMs),
+            clampedSpeed,
+            FollowCamera,
+            IsPaused);
+    }
+
+    private Task HandleTlbSizeChanged(ChangeEventArgs e) =>
+        int.TryParse(e.Value?.ToString(), out int tlb)
+            ? OnTlbSizeChanged.InvokeAsync(Math.Clamp(tlb, 0, 8))
+            : Task.CompletedTask;
+
+    private Task HandleFrameCountChanged(ChangeEventArgs e) =>
+        int.TryParse(e.Value?.ToString(), out int frames)
+            ? OnFrameCountChanged.InvokeAsync(Math.Clamp(frames, 1, 16))
+            : Task.CompletedTask;
+
+    private Task HandleAlgorithmChanged(ChangeEventArgs e) =>
+        Enum.TryParse<ReplacementAlgorithm>(e.Value?.ToString(), out var algo)
+            ? OnAlgorithmChanged.InvokeAsync(algo)
+            : Task.CompletedTask;
+
+    public async ValueTask DisposeAsync()
+    {
+        if (_sceneHandle is not null)
+        {
+            try
+            {
+                await _sceneHandle.InvokeVoidAsync("dispose");
+                await _sceneHandle.DisposeAsync();
+            }
+            catch (JSDisconnectedException)
+            {
+            }
+        }
+
+        if (_sceneModule is not null)
+        {
+            try
+            {
+                await _sceneModule.DisposeAsync();
+            }
+            catch (JSDisconnectedException)
+            {
+            }
+        }
+
+        _dotNetRef?.Dispose();
+    }
+
+    private sealed record DiagramSceneDto(
+        int StepIndex,
+        string Outcome,
+        long VirtualAddress,
+        int PageNumber,
+        long Offset,
+        int FrameNumber,
+        int? EvictedPageNumber,
+        int TlbSize,
+        int FrameCount,
+        string Algorithm,
+        TlbEntryDto[] TlbEntries,
+        PageTableEntryDto[] PageTableEntries,
+        FrameEntryDto[] Frames,
+        int SegmentDurationMs,
+        double SpeedMultiplier,
+        bool FollowCamera,
+        bool IsPaused);
+
+    private sealed record TlbEntryDto(int PageNumber, int FrameNumber);
+    private sealed record PageTableEntryDto(int PageNumber, bool IsValid, int? FrameNumber);
+    private sealed record FrameEntryDto(int FrameNumber, int? PageNumber);
+}

@@ -1,0 +1,12 @@
+.ms-opt-grid {
+  display: grid;
+  grid-template-columns: minmax(0, 38%) minmax(0, 62%);
+  gap: 12px;
+  align-items: stretch;
+}
+
+@media (max-width: 960px) {
+  .ms-opt-grid {
+    grid-template-columns: 1fr;
+  }
+}

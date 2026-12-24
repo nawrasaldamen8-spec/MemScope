@@ -1,0 +1,108 @@
+.ms-ins-matches-card {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.ms-ins-matches-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+
+.ms-ins-matches-title {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.ms-ins-count {
+  font-size: 12px;
+  color: var(--color-mist);
+}
+
+.ms-ins-cap-note {
+  font-size: 11.5px;
+  color: var(--color-fog);
+}
+
+.ms-ins-badge-amber {
+  background: rgba(245, 158, 11, 0.14);
+  color: var(--color-amber);
+  border: 1px solid rgba(245, 158, 11, 0.4);
+}
+
+.ms-ins-empty {
+  min-height: 160px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  color: var(--color-ash);
+  font-size: 12.5px;
+  text-align: center;
+}
+
+.ms-ins-table-wrap {
+  max-height: 360px;
+  overflow-y: auto;
+  border: 1px solid var(--color-graphite);
+  border-radius: var(--radius-md);
+  scrollbar-width: thin;
+  scrollbar-color: var(--color-smoke) var(--color-carbon);
+}
+
+.ms-ins-table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 12px;
+}
+
+.ms-ins-table th {
+  position: sticky;
+  top: 0;
+  z-index: 1;
+  background: var(--color-obsidian);
+  color: var(--color-fog);
+  font-weight: 500;
+  font-size: 11.5px;
+  text-align: left;
+  padding: 8px 10px;
+  border-bottom: 1px solid var(--color-graphite);
+}
+
+.ms-ins-table td {
+  padding: 7px 10px;
+  color: var(--color-mist);
+  border-bottom: 1px solid var(--color-graphite);
+}
+
+.ms-ins-ctx {
+  max-width: 180px;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.ms-ins-table tbody tr {
+  cursor: pointer;
+  transition: background-color 100ms ease;
+}
+
+.ms-ins-table tbody tr:last-child td {
+  border-bottom: none;
+}
+
+.ms-ins-table tbody tr:hover {
+  background: rgba(255, 255, 255, 0.03);
+}
+
+.ms-ins-table tbody tr.is-selected {
+  background: rgba(2, 184, 204, 0.1);
+}
+
+.ms-ins-table tbody tr:focus-visible {
+  outline: 1.5px solid var(--color-mist);
+  outline-offset: -2px;
+}

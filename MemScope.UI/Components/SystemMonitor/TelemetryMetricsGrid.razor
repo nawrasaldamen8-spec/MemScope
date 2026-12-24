@@ -1,0 +1,100 @@
+@using System.Globalization
+@using MemScope.Core.Models.Desktop
+@using MemScope.UI.State
+
+<section class="ms-mon-grid" aria-label="Live memory telemetry metrics">
+    <article class="ms-card ms-mon-card">
+        <div class="ms-mon-card-head">
+            <span class="ms-label">
+                <TermHint Label="Physical RAM" Hint="How much of your PC's actual RAM hardware is in use right now." />
+            </span>
+            <span class="mono ms-mon-sub">
+                @(Snapshot is null ? "--" : $"{ByteFormatter.FormatGiB(Snapshot.UsedPhysicalBytes)} / {ByteFormatter.FormatGiB(Snapshot.TotalPhysicalBytes)}")
+            </span>
+        </div>
+        <div class="mono ms-mon-val">
+            @(Snapshot is null ? "--" : $"{RamPercent.ToString("0.0", CultureInfo.InvariantCulture)}%")
+        </div>
+        <div class="ms-mon-bar-track" aria-hidden="true">
+            <div class="ms-mon-bar-fill @(RamPercent >= 90.0 ? "is-danger" : "is-teal")"
+                 style="width:@(RamPercent.ToString("0.#", CultureInfo.InvariantCulture))%;"></div>
+        </div>
+    </article>
+
+    <article class="ms-card ms-mon-card">
+        <div class="ms-mon-card-head">
+            <span class="ms-label">
+                <TermHint Label="Commit Charge" Hint="Total memory reserved by all running apps across RAM and the Windows page file on disk." />
+            </span>
+            <span class="mono ms-mon-sub">
+                @(Snapshot is null ? "--" : $"{ByteFormatter.FormatGiB(Snapshot.CommitTotalBytes)} / {ByteFormatter.FormatGiB(Snapshot.CommitLimitBytes)}")
+            </span>
+        </div>
+        <div class="mono ms-mon-val">
+            @(Snapshot is null || Snapshot.CommitLimitBytes <= 0 ? "--" : $"{CommitPercent.ToString("0.0", CultureInfo.InvariantCulture)}%")
+        </div>
+        <div class="ms-mon-bar-track" aria-hidden="true">
+            <div class="ms-mon-bar-fill is-violet"
+                 style="width:@(CommitPercent.ToString("0.#", CultureInfo.InvariantCulture))%;"></div>
+        </div>
+    </article>
+
+    <article class="ms-card ms-mon-card">
+        <div class="ms-mon-card-head">
+            <span class="ms-label">
+                <TermHint Label="Page Faults / sec" Hint="Includes harmless Soft Faults (already in RAM). Only Hard Faults read from the slow disk." />
+            </span>
+            <span class="mono ms-mon-sub">
+                @if (Snapshot is null)
+                {
+                    @("Sampling...")
+                }
+                else if (!Snapshot.IsPageFaultCounterAvailable)
+                {
+                    @("Restricted")
+                }
+                else if (Snapshot.HardPageFaultsPerSec < 1.0)
+                {
+                    @("Hard (Disk): 0 — No disk slowdown")
+                }
+                else
+                {
+                    @($"Hard (Disk): {Snapshot.HardPageFaultsPerSec.ToString("N1", CultureInfo.InvariantCulture)} /s")
+                }
+            </span>
+        </div>
+        <div class="mono ms-mon-val @(IsHighFaults ? "is-danger-text" : "")">
+            @if (Snapshot is null)
+            {
+                @("--")
+            }
+            else if (!Snapshot.IsPageFaultCounterAvailable)
+            {
+                @("N/A")
+            }
+            else
+            {
+                @($"{Snapshot.PageFaultsPerSec.ToString("N1", CultureInfo.InvariantCulture)} /s")
+            }
+        </div>
+        <div class="ms-mon-msg">
+            @(Snapshot?.StatusMessage ?? "Sampling Windows memory telemetry...")
+        </div>
+    </article>
+</section>
+
+@code {
+    [Parameter] public MemoryTelemetrySnapshot? Snapshot { get; set; }
+
+    private double RamPercent => Snapshot is null
+        ? 0.0
+        : ByteFormatter.SafePercent(Snapshot.UsedPhysicalBytes, Snapshot.TotalPhysicalBytes);
+
+    private double CommitPercent => Snapshot is null
+        ? 0.0
+        : ByteFormatter.SafePercent(Snapshot.CommitTotalBytes, Snapshot.CommitLimitBytes);
+
+    private bool IsHighFaults => Snapshot is not null
+        && Snapshot.IsPageFaultCounterAvailable
+        && Snapshot.HardPageFaultsPerSec >= 100.0;
+}

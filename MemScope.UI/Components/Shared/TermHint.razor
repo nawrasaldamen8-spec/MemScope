@@ -1,0 +1,9 @@
+<span class="ms-term"
+      tabindex="0"
+      data-hint="@Hint"
+      aria-label="@($"{Label}: {Hint}")">@Label</span>
+
+@code {
+    [Parameter, EditorRequired] public string Label { get; set; } = string.Empty;
+    [Parameter, EditorRequired] public string Hint { get; set; } = string.Empty;
+}

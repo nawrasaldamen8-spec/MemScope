@@ -1,0 +1,90 @@
+<GuideDialogShell @ref="_shell"
+                  DialogId="ms-guide-dialog"
+                  TitleId="ms-guide-title"
+                  Title="Simulator Guide"
+                  Subtitle="Simple guide to how memory lookup works in the 3D scene">
+    <section class="ms-guide-section">
+        <h2 class="ms-guide-h2">The Big Idea</h2>
+        <p class="ms-guide-text">
+            Programs ask for data using a fake address (<span class="mono">Virtual Address</span>).
+            The computer has to find where that data really lives in <span class="mono">RAM</span> — or load it from the slow <span class="mono">Disk</span> if it is missing.
+        </p>
+    </section>
+
+    <section class="ms-guide-section">
+        <h2 class="ms-guide-h2">What You See in 3D</h2>
+        <div class="ms-guide-grid">
+            <div class="ms-guide-item">
+                <div class="ms-guide-item-head"><span class="mono">CPU</span></div>
+                <p>The brain asking for the next page of data.</p>
+            </div>
+            <div class="ms-guide-item">
+                <div class="ms-guide-item-head"><span class="mono">TLB</span><span class="ms-guide-tag">Shortcut</span></div>
+                <p>Tiny ultra-fast notebook of recent answers. Finding a page here is instant.</p>
+            </div>
+            <div class="ms-guide-item">
+                <div class="ms-guide-item-head"><span class="mono">Page Table</span></div>
+                <p>The full map showing whether each page is in <span class="mono">RAM</span> or still on <span class="mono">Disk</span>.</p>
+            </div>
+            <div class="ms-guide-item">
+                <div class="ms-guide-item-head"><span class="mono">RAM</span></div>
+                <p>Fast desk space with limited slots (<span class="mono">F0, F1, ...</span>). When full, one page must leave.</p>
+            </div>
+            <div class="ms-guide-item">
+                <div class="ms-guide-item-head"><span class="mono">DISK · SWAP</span></div>
+                <p>Slow storage warehouse. Click any <span class="mono">P0..P7</span> key to add that page to your run.</p>
+            </div>
+        </div>
+    </section>
+
+    <section class="ms-guide-section">
+        <h2 class="ms-guide-h2">What the Colors Mean</h2>
+        <div class="ms-guide-legend">
+            <div class="ms-legend-row">
+                <span class="ms-legend-dot is-teal"></span>
+                <span><strong>Teal:</strong> Looking up where the page is.</span>
+            </div>
+            <div class="ms-legend-row">
+                <span class="ms-legend-dot is-green"></span>
+                <span><strong>Green:</strong> Found it (fast) or loaded it into <span class="mono">RAM</span>.</span>
+            </div>
+            <div class="ms-legend-row">
+                <span class="ms-legend-dot is-red"></span>
+                <span><strong>Red (<span class="mono">Page Fault</span>):</strong> Not in <span class="mono">RAM</span> — must fetch from slow <span class="mono">Disk</span>.</span>
+            </div>
+            <div class="ms-legend-row">
+                <span class="ms-legend-dot is-amber"></span>
+                <span><strong>Dashed Amber:</strong> <span class="mono">RAM</span> is full, so an old page is moved out to make room.</span>
+            </div>
+        </div>
+    </section>
+
+    <section class="ms-guide-section">
+        <h2 class="ms-guide-h2">Controls &amp; Options</h2>
+        <div class="ms-guide-grid">
+            <div class="ms-guide-item">
+                <div class="ms-guide-item-head"><span class="mono">Reference &amp; Presets</span></div>
+                <p>The list of pages the <span class="mono">CPU</span> asks for. Try <strong>Locality</strong> (fast), <strong>Thrashing</strong> (constant swapping), or <strong>Belady's Anomaly</strong> (more RAM can hurt <span class="mono">FIFO</span>).</p>
+            </div>
+            <div class="ms-guide-item">
+                <div class="ms-guide-item-head"><span class="mono">Algorithm</span></div>
+                <p><strong>LRU:</strong> drop least-used page. <strong>FIFO:</strong> drop oldest page. <strong>Optimal:</strong> drop the one needed latest (best case).</p>
+            </div>
+            <div class="ms-guide-item">
+                <div class="ms-guide-item-head"><span class="mono">EAT</span><span class="ms-guide-tag">Speed</span></div>
+                <p>Average time per request in <span class="mono">ns</span>. Lower is faster. Hover any <span class="mono">HIT / FAULT</span> step below to see why.</p>
+            </div>
+            <div class="ms-guide-item">
+                <div class="ms-guide-item-head">Playback &amp; Camera</div>
+                <p>Use <span class="mono">Prev / Next / Run / Pause</span>, scrub the bar under the scene, drag <span class="mono">Speed</span> (<span class="mono">0x–3x</span>), or turn on <strong>Follow Cam</strong>. Drag to rotate, scroll to zoom, double-click to reset.</p>
+            </div>
+        </div>
+    </section>
+</GuideDialogShell>
+
+@code {
+    private GuideDialogShell? _shell;
+
+    public Task ShowAsync() =>
+        _shell is not null ? _shell.ShowAsync() : Task.CompletedTask;
+}

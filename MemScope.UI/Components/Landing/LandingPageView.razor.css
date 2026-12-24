@@ -1,0 +1,364 @@
+.ms-landing {
+  width: 100%;
+  display: flex;
+  flex-direction: column;
+  padding-bottom: 72px;
+}
+
+.ms-hero,
+.ms-band,
+.ms-split {
+  scroll-margin-top: 56px;
+}
+
+/* Full-bleed cinematic Hero with horizontal 3D hardware behind copy */
+.ms-hero {
+  position: relative;
+  width: 100%;
+  min-height: calc(100vh - 48px);
+  min-height: max(580px, calc(100dvh - 48px));
+  background: var(--color-void);
+  overflow: hidden;
+  display: flex;
+  align-items: flex-end;
+}
+
+.ms-hero-fibers,
+.ms-hero-stage,
+.ms-hero-scrim {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  pointer-events: none;
+}
+
+.ms-hero-fibers {
+  z-index: 0;
+}
+
+.ms-hero-stage {
+  z-index: 1;
+}
+
+.ms-hero-canvas {
+  display: block;
+  width: 100%;
+  height: 100%;
+}
+
+.ms-hero-scrim {
+  z-index: 2;
+  background:
+    linear-gradient(90deg, rgba(8, 9, 10, 0.9) 0%, rgba(8, 9, 10, 0.56) 38%, rgba(8, 9, 10, 0.14) 72%, rgba(8, 9, 10, 0.38) 100%),
+    linear-gradient(180deg, rgba(8, 9, 10, 0.25) 0%, rgba(8, 9, 10, 0.05) 45%, rgba(8, 9, 10, 0.88) 100%);
+}
+
+.ms-hero-overlay {
+  position: relative;
+  z-index: 3;
+  width: 100%;
+  max-width: 1440px;
+  margin: 0 auto;
+  padding: 48px 48px 64px;
+}
+
+.ms-hero-copy {
+  max-width: 560px;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 14px;
+}
+
+.ms-hero-title {
+  margin: 0;
+  font-size: clamp(40px, 4.8vw, 62px);
+  font-weight: 510;
+  line-height: 1.02;
+  letter-spacing: -0.025em;
+  color: var(--color-paper);
+}
+
+.ms-hero-sub {
+  margin: 0;
+  font-size: 16px;
+  line-height: 1.5;
+  color: var(--color-mist);
+}
+
+.ms-hero-actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 10px;
+  margin-top: 8px;
+}
+
+.ms-hero-cta-primary,
+.ms-hero-cta-ghost {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  height: 40px;
+  padding: 0 20px;
+  font-size: 14px;
+  text-decoration: none;
+}
+
+/* Specular hover sheen */
+.ms-specular {
+  position: relative;
+  overflow: hidden;
+  transition: transform 160ms ease, border-color 160ms ease;
+}
+
+.ms-specular > span {
+  position: relative;
+  z-index: 2;
+}
+
+.ms-specular::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: radial-gradient(
+    180px circle at var(--mx, 50%) var(--my, 50%),
+    rgba(255, 255, 255, 0.16),
+    transparent 55%
+  );
+  opacity: 0;
+  pointer-events: none;
+  z-index: 1;
+  transition: opacity 180ms ease;
+}
+
+.ms-btn-primary.ms-specular::before {
+  background: radial-gradient(
+    180px circle at var(--mx, 50%) var(--my, 50%),
+    rgba(255, 255, 255, 0.34),
+    transparent 55%
+  );
+}
+
+.ms-specular:hover::before {
+  opacity: 1;
+}
+
+.ms-specular:hover {
+  transform: translateY(-1px);
+}
+
+.ms-specular:active {
+  transform: translateY(0);
+}
+
+/* Scroll-reveal */
+.ms-reveal {
+  opacity: 0;
+  transform: translateY(14px);
+  transition: opacity 440ms cubic-bezier(0.22, 1, 0.36, 1), transform 440ms cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.ms-reveal.is-revealed {
+  opacity: 1;
+  transform: translateY(0);
+}
+
+/* Wide horizontal bands (Overview & Team) */
+.ms-band {
+  width: 100%;
+  max-width: 1440px;
+  margin: 0 auto;
+  padding: 72px 48px 0;
+  display: flex;
+  flex-direction: column;
+  gap: 24px;
+}
+
+.ms-band-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 12px 24px;
+}
+
+.ms-band-title {
+  margin: 0;
+  font-size: 30px;
+  font-weight: 510;
+  line-height: 1.15;
+  letter-spacing: -0.022em;
+  color: var(--color-paper);
+}
+
+.ms-band-sub {
+  margin: 0;
+  font-size: 14.5px;
+  color: var(--color-fog);
+}
+
+.ms-overview-row {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 16px;
+}
+
+.ms-overview-card {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 8px;
+  padding: 22px;
+}
+
+.ms-card-title {
+  margin: 0;
+  font-size: 17px;
+  font-weight: 510;
+  color: var(--color-paper);
+}
+
+.ms-card-copy {
+  margin: 0;
+  font-size: 14px;
+  line-height: 1.5;
+  color: var(--color-fog);
+}
+
+/* 50/50 Alternating Module Showcase Sections */
+.ms-split {
+  width: 100%;
+  max-width: 1440px;
+  margin: 0 auto;
+  padding: 76px 48px 0;
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  align-items: center;
+  gap: 48px;
+}
+
+.ms-split-reverse .ms-split-media {
+  order: -1;
+}
+
+.ms-split-copy {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 14px;
+  max-width: 520px;
+}
+
+.ms-split-title {
+  margin: 0;
+  font-size: clamp(28px, 3vw, 38px);
+  font-weight: 510;
+  line-height: 1.1;
+  letter-spacing: -0.022em;
+  color: var(--color-paper);
+}
+
+.ms-split-text {
+  margin: 0;
+  font-size: 15.5px;
+  line-height: 1.6;
+  color: var(--color-mist);
+}
+
+.ms-split-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  height: 36px;
+  padding: 0 16px;
+  margin-top: 4px;
+  font-size: 13.5px;
+  text-decoration: none;
+}
+
+.ms-split-media {
+  width: 100%;
+  border-radius: var(--radius-xl);
+  background: transparent;
+  overflow: hidden;
+  aspect-ratio: 16 / 10;
+}
+
+.ms-split-media img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+/* Team Grid */
+.ms-team-grid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 14px;
+}
+
+.ms-team-card {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 18px 20px;
+  transition: border-color 160ms ease, background-color 160ms ease;
+}
+
+.ms-team-card:hover {
+  border-color: var(--color-smoke);
+  background: var(--color-obsidian);
+}
+
+.ms-team-card.is-supervisor {
+  border-color: rgba(2, 184, 204, 0.4);
+}
+
+.ms-team-name {
+  font-size: 15.5px;
+  font-weight: 510;
+  color: var(--color-paper);
+}
+
+.ms-team-role {
+  font-size: 12.5px;
+  color: var(--color-fog);
+  white-space: nowrap;
+}
+
+@media (max-width: 960px) {
+  .ms-hero-overlay,
+  .ms-band,
+  .ms-split {
+    padding-left: 24px;
+    padding-right: 24px;
+  }
+
+  .ms-overview-row,
+  .ms-split,
+  .ms-team-grid {
+    grid-template-columns: 1fr;
+    gap: 20px;
+  }
+
+  .ms-split-reverse .ms-split-media {
+    order: 0;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .ms-reveal {
+    opacity: 1;
+    transform: none;
+    transition: none;
+  }
+
+  .ms-specular,
+  .ms-specular::before {
+    transition: none;
+  }
+}

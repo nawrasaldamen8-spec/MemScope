@@ -1,0 +1,216 @@
+@implements IAsyncDisposable
+@inject IJSRuntime JS
+
+<div class="ms-landing" @ref="_rootEl">
+    <section id="hero" class="ms-hero" @ref="_heroEl" aria-label="MemScope showcase hero">
+        <canvas class="ms-hero-fibers" @ref="_fiberCanvas" aria-hidden="true"></canvas>
+
+        <div class="ms-hero-stage" @ref="_threeStage" aria-hidden="true">
+            <canvas class="ms-hero-canvas" @ref="_threeCanvas"></canvas>
+        </div>
+
+        <div class="ms-hero-scrim" aria-hidden="true"></div>
+
+        <div class="ms-hero-overlay">
+            <div class="ms-hero-copy">
+                <h1 class="ms-hero-title">See how memory actually works.</h1>
+                <p class="ms-hero-sub">
+                    3D virtual memory simulation and live Windows inspection.
+                </p>
+
+                <div class="ms-hero-actions">
+                    <a href="simulator" class="ms-btn-primary ms-specular ms-hero-cta-primary">
+                        <span>Launch Simulator →</span>
+                    </a>
+                    <a href="download" class="ms-btn-ghost ms-specular ms-hero-cta-ghost">
+                        <span>Download Desktop</span>
+                    </a>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <section id="overview" class="ms-band ms-reveal" data-reveal aria-labelledby="overview-title">
+        <div class="ms-band-head">
+            <h2 id="overview-title" class="ms-band-title">Built to make OS memory clear</h2>
+            <p class="ms-band-sub">Simulate translation in 3D, optimize frame sizes, and inspect live RAM locally.</p>
+        </div>
+
+        <div class="ms-overview-row">
+            <article class="ms-card ms-overview-card">
+                <h3 class="ms-card-title">Visual First</h3>
+                <p class="ms-card-copy">Replace static diagrams with live step-by-step hardware motion.</p>
+            </article>
+
+            <article class="ms-card ms-overview-card">
+                <h3 class="ms-card-title">Simulate + Inspect</h3>
+                <p class="ms-card-copy">Connect theory on the web with real Win32 memory on desktop.</p>
+            </article>
+
+            <article class="ms-card ms-overview-card">
+                <h3 class="ms-card-title">Zero Cloud</h3>
+                <p class="ms-card-copy">Runs offline in your browser or PC with no external APIs.</p>
+            </article>
+        </div>
+    </section>
+
+    <section id="simulator" class="ms-split ms-reveal" data-reveal aria-labelledby="sim-title">
+        <div class="ms-split-copy">
+            <h2 id="sim-title" class="ms-split-title">Simulator</h2>
+            <p class="ms-split-text">
+                Step through CPU, TLB, Page Table, RAM, and Disk Swap in 3D. Watch hits, page faults,
+                and evictions live with plain-English step narration and Follow Cam.
+            </p>
+            <a href="simulator" class="ms-btn-ghost ms-specular ms-split-btn"><span>Open Simulator →</span></a>
+        </div>
+
+        <div class="ms-split-media">
+            <img src="_content/MemScope.UI/images/modules/simulator.jpg"
+                 alt="3D Virtual Memory Simulator pipeline from CPU to Disk Swap"
+                 loading="lazy" />
+        </div>
+    </section>
+
+    <section id="optimizer" class="ms-split ms-split-reverse ms-reveal" data-reveal aria-labelledby="opt-title">
+        <div class="ms-split-copy">
+            <h2 id="opt-title" class="ms-split-title">EAT &amp; Optimizer</h2>
+            <p class="ms-split-text">
+                Compare FIFO, LRU, and Optimal across frame counts in real time. Spot Belady's Anomaly
+                and find the optimal RAM sweet spot in milliseconds.
+            </p>
+            <a href="optimizer" class="ms-btn-ghost ms-specular ms-split-btn"><span>Open Optimizer →</span></a>
+        </div>
+
+        <div class="ms-split-media">
+            <img src="_content/MemScope.UI/images/modules/optimizer.jpg"
+                 alt="EAT optimization curve and RAM frame count comparison"
+                 loading="lazy" />
+        </div>
+    </section>
+
+    <section id="system-monitor" class="ms-split ms-reveal" data-reveal aria-labelledby="mon-title">
+        <div class="ms-split-copy">
+            <h2 id="mon-title" class="ms-split-title">System Monitor</h2>
+            <p class="ms-split-text">
+                Track live Physical RAM, Commit Charge, and Soft vs Hard Page Faults. Group running
+                apps cleanly, freeze processes to reclaim RAM, or close heavy tasks safely.
+            </p>
+            <a href="download" class="ms-btn-ghost ms-specular ms-split-btn"><span>Download Desktop →</span></a>
+        </div>
+
+        <div class="ms-split-media">
+            <img src="_content/MemScope.UI/images/modules/monitor.jpg"
+                 alt="Live RAM utilization, page fault waves, and process freeze visual"
+                 loading="lazy" />
+        </div>
+    </section>
+
+    <section id="memory-inspector" class="ms-split ms-split-reverse ms-reveal" data-reveal aria-labelledby="ins-title">
+        <div class="ms-split-copy">
+            <h2 id="ins-title" class="ms-split-title">Memory Inspector</h2>
+            <p class="ms-split-text">
+                Scan any running Windows app for integers or text, inspect OS page protection flags,
+                apply guarded writes with instant undo, and test safely on PracticeTarget.
+            </p>
+            <a href="download" class="ms-btn-ghost ms-specular ms-split-btn"><span>Download Desktop →</span></a>
+        </div>
+
+        <div class="ms-split-media">
+            <img src="_content/MemScope.UI/images/modules/inspector.jpg"
+                 alt="Virtual memory page protection scanner showing writable and locked pages"
+                 loading="lazy" />
+        </div>
+    </section>
+
+    <section id="about" class="ms-band ms-reveal" data-reveal aria-labelledby="about-title">
+        <div class="ms-band-head">
+            <h2 id="about-title" class="ms-band-title">Project Team</h2>
+        </div>
+
+        <div class="ms-team-grid">
+            <article class="ms-card ms-team-card is-supervisor">
+                <span class="ms-team-name">Nawras Essam</span>
+                <span class="ms-team-role">Supervisor</span>
+            </article>
+
+            <article class="ms-card ms-team-card">
+                <span class="ms-team-name">Mohammad Mahmoud</span>
+                <span class="ms-team-role">Team Member</span>
+            </article>
+
+            <article class="ms-card ms-team-card">
+                <span class="ms-team-name">Yahya Sami</span>
+                <span class="ms-team-role">Team Member</span>
+            </article>
+
+            <article class="ms-card ms-team-card">
+                <span class="ms-team-name">Issa Mohammad</span>
+                <span class="ms-team-role">Team Member</span>
+            </article>
+
+            <article class="ms-card ms-team-card">
+                <span class="ms-team-name">Mohammad Taha</span>
+                <span class="ms-team-role">Team Member</span>
+            </article>
+
+            <article class="ms-card ms-team-card">
+                <span class="ms-team-name">Yazan Ali</span>
+                <span class="ms-team-role">Team Member</span>
+            </article>
+        </div>
+    </section>
+</div>
+
+@code {
+    private ElementReference _rootEl;
+    private ElementReference _heroEl;
+    private ElementReference _fiberCanvas;
+    private ElementReference _threeStage;
+    private ElementReference _threeCanvas;
+
+    private IJSObjectReference? _module;
+    private IJSObjectReference? _handle;
+
+    protected override async Task OnAfterRenderAsync(bool firstRender)
+    {
+        if (!firstRender)
+        {
+            return;
+        }
+
+        try
+        {
+            _module = await JS.InvokeAsync<IJSObjectReference>("import", "./_content/MemScope.UI/js/landingEffects.js");
+            _handle = await _module.InvokeAsync<IJSObjectReference>("initLanding", _rootEl, _fiberCanvas, _heroEl, _threeCanvas, _threeStage);
+        }
+        catch (JSException)
+        {
+        }
+    }
+
+    public async ValueTask DisposeAsync()
+    {
+        if (_handle is not null)
+        {
+            try
+            {
+                await _handle.InvokeVoidAsync("dispose");
+                await _handle.DisposeAsync();
+            }
+            catch (JSDisconnectedException)
+            {
+            }
+        }
+
+        if (_module is not null)
+        {
+            try
+            {
+                await _module.DisposeAsync();
+            }
+            catch (JSDisconnectedException)
+            {
+            }
+        }
+    }
+}

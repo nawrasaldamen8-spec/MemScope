@@ -1,0 +1,11 @@
+@page "/"
+@inject IAppPlatform Platform
+
+@if (Platform.IsDesktop)
+{
+    <SimulatorPage />
+}
+else
+{
+    <MemScope.UI.Components.Landing.LandingPageView />
+}

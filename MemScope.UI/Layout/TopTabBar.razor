@@ -1,0 +1,70 @@
+@implements IDisposable
+@inject IAppPlatform Platform
+@inject NavigationManager Nav
+
+<header class="ms-topbar @(IsWebLanding ? "is-landing" : "")">
+    <a class="ms-brand" href="">
+        <img src="_content/MemScope.UI/images/logo.svg" alt="" class="ms-brand-logo" width="24" height="24" />
+        <span>MemScope</span>
+    </a>
+
+    @if (Platform.IsDesktop)
+    {
+        <nav class="ms-tabs" aria-label="Primary">
+            <NavLink class="ms-tab" href="" Match="NavLinkMatch.All">Simulator</NavLink>
+            <NavLink class="ms-tab" href="optimizer">EAT &amp; Optimizer</NavLink>
+            <NavLink class="ms-tab" href="system-monitor">System Monitor</NavLink>
+            <NavLink class="ms-tab" href="memory-inspector">Memory Inspector</NavLink>
+        </nav>
+    }
+    else if (IsWebLanding)
+    {
+        <nav class="ms-pill-nav" data-pill-nav aria-label="Landing sections">
+            <span class="ms-pill-indicator" aria-hidden="true"></span>
+            <button type="button" class="ms-pill-btn is-active" data-scroll-target="hero">Hero</button>
+            <button type="button" class="ms-pill-btn" data-scroll-target="overview">Overview</button>
+            <button type="button" class="ms-pill-btn" data-scroll-target="simulator">Simulator</button>
+            <button type="button" class="ms-pill-btn" data-scroll-target="optimizer">Optimizer</button>
+            <button type="button" class="ms-pill-btn" data-scroll-target="system-monitor">Monitor</button>
+            <button type="button" class="ms-pill-btn" data-scroll-target="memory-inspector">Inspector</button>
+            <button type="button" class="ms-pill-btn" data-scroll-target="about">About</button>
+        </nav>
+
+        <a class="ms-btn-ghost ms-topbar-cta" href="simulator">Open App →</a>
+    }
+    else
+    {
+        <a class="ms-btn-ghost ms-topbar-back" href="">← Back to Home</a>
+    }
+</header>
+
+@code {
+    private bool IsWebLanding
+    {
+        get
+        {
+            if (Platform.IsDesktop)
+            {
+                return false;
+            }
+
+            string rel = Nav.ToBaseRelativePath(Nav.Uri).Split('#', '?')[0].Trim('/');
+            return string.IsNullOrEmpty(rel);
+        }
+    }
+
+    protected override void OnInitialized()
+    {
+        Nav.LocationChanged += HandleLocationChanged;
+    }
+
+    private void HandleLocationChanged(object? sender, Microsoft.AspNetCore.Components.Routing.LocationChangedEventArgs e)
+    {
+        _ = InvokeAsync(StateHasChanged);
+    }
+
+    public void Dispose()
+    {
+        Nav.LocationChanged -= HandleLocationChanged;
+    }
+}

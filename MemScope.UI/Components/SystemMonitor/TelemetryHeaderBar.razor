@@ -1,0 +1,71 @@
+@using System.Globalization
+@using MemScope.Core.Models.Desktop
+
+<section class="ms-card ms-ctrl-card" aria-label="System monitor controls">
+    <button type="button"
+            class="ms-help-btn"
+            aria-label="System Monitor Guide"
+            aria-haspopup="dialog"
+            title="System Monitor Guide"
+            @onclick="OnOpenGuide">?</button>
+
+    <div class="ms-control-bar">
+        <div class="ms-mon-left">
+            <span class="ms-mon-pill @GetHealthClass(HealthStatus)">
+                <span class="ms-mon-dot" aria-hidden="true"></span>
+                @GetHealthLabel(HealthStatus)
+            </span>
+            <span class="mono ms-mon-samples">
+                @SampleCount/60 samples · @((IntervalMs / 1000.0).ToString("0.0", CultureInfo.InvariantCulture))s
+            </span>
+        </div>
+
+        <div class="ms-mon-actions">
+            <button type="button"
+                    class="@(IsPaused ? "ms-btn-primary" : "ms-btn-ghost")"
+                    aria-pressed="@IsPaused"
+                    @onclick="OnTogglePause">
+                @(IsPaused ? "Resume" : "Pause")
+            </button>
+
+            <label class="ms-mon-interval">
+                <span class="ms-label">Interval</span>
+                <select class="ms-select" aria-label="Polling interval" value="@IntervalMs" @onchange="HandleIntervalChanged">
+                    <option value="1000">1s</option>
+                    <option value="2000">2s</option>
+                    <option value="5000">5s</option>
+                </select>
+            </label>
+
+            <button type="button" class="ms-btn-ghost" @onclick="OnReset">Reset</button>
+        </div>
+    </div>
+</section>
+
+@code {
+    [Parameter] public SystemHealthStatus HealthStatus { get; set; } = SystemHealthStatus.Stable;
+    [Parameter] public int SampleCount { get; set; }
+    [Parameter] public int IntervalMs { get; set; } = 1000;
+    [Parameter] public bool IsPaused { get; set; }
+    [Parameter] public EventCallback OnTogglePause { get; set; }
+    [Parameter] public EventCallback<int> OnIntervalChanged { get; set; }
+    [Parameter] public EventCallback OnReset { get; set; }
+    [Parameter] public EventCallback OnOpenGuide { get; set; }
+
+    private Task HandleIntervalChanged(ChangeEventArgs e) =>
+        int.TryParse(e.Value?.ToString(), out int ms) ? OnIntervalChanged.InvokeAsync(ms) : Task.CompletedTask;
+
+    private static string GetHealthClass(SystemHealthStatus status) => status switch
+    {
+        SystemHealthStatus.ThrashingRisk => "is-danger",
+        SystemHealthStatus.ModeratePressure => "is-warn",
+        _ => "is-stable"
+    };
+
+    private static string GetHealthLabel(SystemHealthStatus status) => status switch
+    {
+        SystemHealthStatus.ThrashingRisk => "Thrashing Risk",
+        SystemHealthStatus.ModeratePressure => "Moderate Pressure",
+        _ => "Stable"
+    };
+}

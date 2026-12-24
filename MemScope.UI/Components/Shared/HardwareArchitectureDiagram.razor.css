@@ -1,0 +1,45 @@
+.hw-stage {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  content-visibility: auto;
+  contain-intrinsic-size: auto none auto 360px;
+}
+
+.hw-inline-bar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 10px;
+}
+
+.hw-inline-ctrl {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.hw-mini-input {
+  width: 52px;
+  height: 26px;
+  padding: 0 6px;
+  font-size: 12px;
+}
+
+.hw-mini-select {
+  height: 26px;
+  padding: 0 8px;
+  font-size: 12px;
+}
+
+.hw-canvas-wrap {
+  position: relative;
+  width: 100%;
+}
+
+.hw-canvas {
+  display: block;
+  width: 100%;
+  touch-action: none;
+}

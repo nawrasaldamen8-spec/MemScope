@@ -1,0 +1,127 @@
+.ms-ins-edit-card {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.ms-ins-quiet {
+  margin: 0;
+  font-size: 12.5px;
+  color: var(--color-ash);
+}
+
+.ms-ins-prot-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(130px, 1fr));
+  gap: 8px 12px;
+  font-size: 12px;
+}
+
+.ms-ins-prot-grid > div {
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+}
+
+.ms-ins-k {
+  font-size: 10.5px;
+  color: var(--color-fog);
+}
+
+.ms-ins-v {
+  color: var(--color-paper);
+}
+
+.ms-ins-lock-banner {
+  padding: 7px 10px;
+  border-radius: var(--radius-md);
+  border: 1px solid rgba(235, 87, 87, 0.4);
+  background: rgba(235, 87, 87, 0.12);
+  color: var(--color-coral-red);
+  font-size: 12px;
+}
+
+.ms-ins-form {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-end;
+  gap: 8px;
+}
+
+.ms-ins-form-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+
+.ms-ins-byte-counter {
+  font-size: 11px;
+  color: var(--color-fog);
+}
+
+.ms-ins-byte-counter.is-over {
+  color: var(--color-coral-red);
+}
+
+.ms-ins-arch {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.ms-ins-arch-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+
+.ms-ins-arch-grid {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px 14px;
+  font-size: 11.5px;
+  color: var(--color-mist);
+}
+
+.ms-ins-history {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.ms-ins-history-list {
+  max-height: 150px;
+  overflow-y: auto;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  scrollbar-width: thin;
+  scrollbar-color: var(--color-smoke) var(--color-carbon);
+}
+
+.ms-ins-hist-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  padding: 6px 8px;
+  border-radius: var(--radius-md);
+  border: 1px solid var(--color-graphite);
+  background: var(--color-obsidian);
+}
+
+.ms-ins-hist-meta {
+  font-size: 11.5px;
+  color: var(--color-mist);
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.ms-ins-undo-btn {
+  height: 26px;
+  padding: 0 9px;
+  font-size: 11.5px;
+}

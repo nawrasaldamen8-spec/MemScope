@@ -1,0 +1,82 @@
+<GuideDialogShell @ref="_shell"
+                  DialogId="opt-guide-dialog"
+                  TitleId="opt-guide-title"
+                  Title="EAT &amp; Optimizer Guide"
+                  Subtitle="Find how much RAM you need so your program stays fast">
+    <section class="ms-guide-section">
+        <h2 class="ms-guide-h2">The Big Idea</h2>
+        <p class="ms-guide-text">
+            More <span class="mono">RAM Frames</span> usually means fewer slow trips to <span class="mono">Disk</span>.
+            This page tests different frame counts at once so you can spot the <strong>sweet spot</strong> where adding more RAM stops helping much.
+        </p>
+    </section>
+
+    <section class="ms-guide-section">
+        <h2 class="ms-guide-h2">How to Use It</h2>
+        <div class="ms-guide-grid">
+            <div class="ms-guide-item">
+                <div class="ms-guide-item-head"><span class="mono">Preset / Algorithm / Frames</span></div>
+                <p>Pick any option and the chart updates instantly — no <span class="mono">Apply</span> button needed.</p>
+            </div>
+            <div class="ms-guide-item">
+                <div class="ms-guide-item-head"><span class="mono">Advanced ▾</span></div>
+                <p>Open only if you want to type your own page list, change <span class="mono">TLB</span> size, or tweak access speeds (<span class="mono">ns</span>).</p>
+            </div>
+        </div>
+    </section>
+
+    <section class="ms-guide-section">
+        <h2 class="ms-guide-h2">The 3 Rules Compared</h2>
+        <table class="ms-guide-table">
+            <thead>
+                <tr>
+                    <th>Rule</th>
+                    <th>What It Drops When Full</th>
+                    <th>Good to Know</th>
+                </tr>
+            </thead>
+            <tbody>
+                <tr>
+                    <td class="mono">FIFO</td>
+                    <td>Oldest loaded page</td>
+                    <td>Simple, but more RAM can sometimes worsen faults (<strong>Belady's Anomaly</strong>)</td>
+                </tr>
+                <tr>
+                    <td class="mono">LRU</td>
+                    <td>Page unused the longest</td>
+                    <td>Best practical rule for real apps</td>
+                </tr>
+                <tr>
+                    <td class="mono">Optimal</td>
+                    <td>Page needed farthest in future</td>
+                    <td>Theoretical best score for comparison</td>
+                </tr>
+            </tbody>
+        </table>
+    </section>
+
+    <section class="ms-guide-section">
+        <h2 class="ms-guide-h2">What the Terms Mean</h2>
+        <div class="ms-guide-grid">
+            <div class="ms-guide-item">
+                <div class="ms-guide-item-head"><span class="mono">EAT</span><span class="ms-guide-tag">ns</span></div>
+                <p>Average wait time per memory request. <strong>Lower = faster.</strong></p>
+            </div>
+            <div class="ms-guide-item">
+                <div class="ms-guide-item-head"><span class="mono">Knee Point</span></div>
+                <p>The best value frame count before extra RAM gives tiny improvements.</p>
+            </div>
+            <div class="ms-guide-item">
+                <div class="ms-guide-item-head"><span class="mono">Thrashing</span></div>
+                <p>Too little RAM — the system wastes time constantly swapping pages.</p>
+            </div>
+        </div>
+    </section>
+</GuideDialogShell>
+
+@code {
+    private GuideDialogShell? _shell;
+
+    public Task ShowAsync() =>
+        _shell is not null ? _shell.ShowAsync() : Task.CompletedTask;
+}

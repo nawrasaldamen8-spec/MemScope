@@ -1,0 +1,12 @@
+.ms-ins-grid {
+  display: grid;
+  grid-template-columns: minmax(0, 56%) minmax(0, 44%);
+  gap: 12px;
+  align-items: start;
+}
+
+@media (max-width: 960px) {
+  .ms-ins-grid {
+    grid-template-columns: 1fr;
+  }
+}

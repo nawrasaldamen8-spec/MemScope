@@ -1,0 +1,69 @@
+@using System.Globalization
+@using MemScope.Core.Models.Simulation
+
+<section class="ms-card ms-eat-card" aria-label="Effective Access Time breakdown">
+    @if (Analysis is not null)
+    {
+        bool canApply = CurrentFrameCount != Analysis.RecommendedOptimalFrames;
+        <div class="ms-nested ms-eat-summary-bar">
+            <span class="ms-eat-summary-text">@Analysis.RecommendationSummary</span>
+            @if (canApply)
+            {
+                <button type="button" class="ms-btn-primary ms-eat-apply-btn" @onclick="OnApplyOptimal">
+                    Apply @Analysis.RecommendedOptimalFrames Frames
+                </button>
+            }
+        </div>
+    }
+
+    <div class="ms-eat-head">
+        <span class="ms-label">
+            <TermHint Label="Effective Access Time (EAT)" Hint="Average wait time per memory request across TLB, RAM, and slow Disk reads. Lower is faster." />
+        </span>
+        @if (Result?.Summary.IsThrashingDetected == true)
+        {
+            <span class="ms-badge ms-badge-red">
+                <TermHint Label="Thrashing Risk" Hint="Too few RAM frames — the system spends most of its time swapping pages with the disk." />
+            </span>
+        }
+    </div>
+
+    <div class="ms-eat-hero-wrap">
+        <div class="ms-eat-hero mono">
+            @(Result is null ? "--" : FormatPrimaryLatency(Result.Eat.EffectiveAccessTimeNs))
+        </div>
+        @if (Result is not null && Result.Eat.EffectiveAccessTimeNs >= 1_000_000.0)
+        {
+            <span class="mono ms-eat-sub-ns">
+                @Result.Eat.EffectiveAccessTimeNs.ToString("N0", CultureInfo.InvariantCulture) ns exact
+            </span>
+        }
+    </div>
+
+    <div class="ms-eat-badges">
+        <span class="ms-badge ms-badge-green">
+            <TermHint Label="TLB Hit" Hint="Share of requests found instantly in the TLB shortcut cache." /> @(Result is null ? "--" : Result.Eat.TlbHitRate.ToString("P1", CultureInfo.InvariantCulture))
+        </span>
+        <span class="ms-badge ms-badge-red">
+            <TermHint Label="Page Fault" Hint="Share of requests missing from RAM that had to load from slow Disk." /> @(Result is null ? "--" : Result.Eat.PageFaultRate.ToString("P1", CultureInfo.InvariantCulture))
+        </span>
+    </div>
+
+    <details class="ms-eat-details">
+        <summary class="ms-eat-details-summary">How was this calculated?</summary>
+        <div class="ms-nested ms-eat-formula mono">
+            @(Result?.Eat.FormulaSummary ?? "Run a workload to calculate EAT.")
+        </div>
+    </details>
+</section>
+
+@code {
+    [Parameter] public SimulationResult? Result { get; set; }
+    [Parameter] public FrameAnalysisResult? Analysis { get; set; }
+    [Parameter] public int CurrentFrameCount { get; set; }
+    [Parameter] public EventCallback OnApplyOptimal { get; set; }
+
+    private static string FormatPrimaryLatency(double ns) => ns >= 1_000_000.0
+        ? $"{(ns / 1_000_000.0).ToString("0.00", CultureInfo.InvariantCulture)} ms"
+        : $"{ns.ToString("N1", CultureInfo.InvariantCulture)} ns";
+}

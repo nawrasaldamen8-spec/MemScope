@@ -1,0 +1,31 @@
+.ms-spark-card {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.ms-spark-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+}
+
+.ms-spark-stats {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  font-size: 12px;
+  color: var(--color-mist);
+}
+
+.ms-spark-svg {
+  display: block;
+  width: 100%;
+  height: auto;
+}
+
+.ms-spark-axis {
+  font-size: 10px;
+  fill: var(--color-ash);
+}

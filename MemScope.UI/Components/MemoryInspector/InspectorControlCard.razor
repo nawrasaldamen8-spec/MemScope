@@ -1,0 +1,163 @@
+@using MemScope.Core.Models.Desktop
+@using MemScope.UI.State
+
+<section class="ms-card ms-ctrl-card" aria-label="Process memory scanner controls">
+    <button type="button"
+            class="ms-help-btn"
+            aria-label="Memory Inspector Guide"
+            aria-haspopup="dialog"
+            title="Memory Inspector Guide"
+            @onclick="OnOpenGuide">?</button>
+
+    <div class="ms-control-bar">
+        <div class="ms-field ms-field-grow">
+            <label class="ms-label" for="ins-proc">Target Process</label>
+            <div class="ms-ref-group">
+                <select id="ins-proc"
+                        class="ms-select ms-ins-proc-select mono"
+                        disabled="@IsBusy"
+                        value="@SelectedProcessId"
+                        @onchange="HandleProcessChanged">
+                    <option value="0">-- Select a running application --</option>
+                    @foreach (InspectableProcess proc in Processes)
+                    {
+                        <option value="@proc.ProcessId">
+                            @proc.WindowTitle · @proc.ProcessName (@proc.ProcessId) · @ByteFormatter.FormatGiB(proc.WorkingSetBytes)
+                        </option>
+                    }
+                </select>
+                <button type="button"
+                        class="ms-btn-ghost"
+                        disabled="@IsBusy"
+                        @onclick="OnRefreshProcesses">
+                    Refresh
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <div class="ms-ins-steps" aria-label="How to scan">
+        <span class="ms-ins-step"><strong>1.</strong> Pick an app</span>
+        <span class="ms-ins-step-arrow" aria-hidden="true">→</span>
+        <span class="ms-ins-step"><strong>2.</strong> Run First Scan</span>
+        <span class="ms-ins-step-arrow" aria-hidden="true">→</span>
+        <span class="ms-ins-step"><strong>3.</strong> Change value &amp; Next Scan</span>
+    </div>
+
+    <div class="ms-ins-scan-row">
+        <div class="ms-field">
+            <span class="ms-label">
+                <TermHint Label="Scan Mode" Hint="Choose Int32 for whole numbers (like Score or Health) or String for text." />
+            </span>
+            <div class="ms-ins-seg" role="group" aria-label="Scan Mode">
+                <button type="button"
+                        class="ms-ins-seg-btn @(IsStringMode ? "" : "is-active")"
+                        disabled="@IsBusy"
+                        aria-pressed="@(!IsStringMode)"
+                        @onclick="() => OnModeChanged.InvokeAsync(false)">
+                    Int32
+                </button>
+                <button type="button"
+                        class="ms-ins-seg-btn @(IsStringMode ? "is-active" : "")"
+                        disabled="@IsBusy"
+                        aria-pressed="@IsStringMode"
+                        @onclick="() => OnModeChanged.InvokeAsync(true)">
+                    String
+                </button>
+            </div>
+        </div>
+
+        <div class="ms-field ms-field-grow">
+            <label class="ms-label" for="ins-val">
+                @(IsStringMode ? "Target Text" : "Target Int32 Value")
+            </label>
+            <input id="ins-val"
+                   type="@(IsStringMode ? "text" : "number")"
+                   class="ms-input ms-input-ref mono"
+                   placeholder="@(IsStringMode ? "e.g. MemScopeDemo" : "e.g. 1234")"
+                   disabled="@IsBusy"
+                   value="@ScanInput"
+                   @oninput="HandleScanInput"
+                   @onkeydown="HandleInputKeyDown" />
+        </div>
+
+        @if (IsStringMode)
+        {
+            <div class="ms-field">
+                <label class="ms-label" for="ins-enc">
+                    <TermHint Label="Encoding" Hint="Two ways apps store text: UTF-8 (1 byte/English char) or UTF-16 (2 bytes/char)." />
+                </label>
+                <select id="ins-enc"
+                        class="ms-select"
+                        disabled="@IsBusy"
+                        value="@Encoding"
+                        @onchange="HandleEncodingChanged">
+                    <option value="@TextEncodingKind.Utf8">UTF-8</option>
+                    <option value="@TextEncodingKind.Utf16">UTF-16</option>
+                </select>
+            </div>
+        }
+
+        <div class="ms-playback-group">
+            <button type="button"
+                    class="ms-btn-primary"
+                    disabled="@(IsBusy || SelectedProcessId <= 0 || string.IsNullOrWhiteSpace(ScanInput))"
+                    @onclick="OnScan">
+                @(IsBusy ? BusyLabel : MatchesCount > 0 ? "Next Scan" : "First Scan")
+            </button>
+
+            @if (MatchesCount > 0)
+            {
+                <button type="button"
+                        class="ms-btn-ghost"
+                        disabled="@IsBusy"
+                        @onclick="OnResetScan">
+                    Reset Scan
+                </button>
+            }
+            else if (!IsBusy && !string.IsNullOrEmpty(ScanDisabledReason))
+            {
+                <span class="ms-ins-disabled-reason">@ScanDisabledReason</span>
+            }
+        </div>
+    </div>
+</section>
+
+@code {
+    private string? ScanDisabledReason => SelectedProcessId <= 0
+        ? "Select an app first"
+        : string.IsNullOrWhiteSpace(ScanInput)
+            ? "Enter a value to scan"
+            : null;
+    [Parameter, EditorRequired] public IReadOnlyList<InspectableProcess> Processes { get; set; } = [];
+    [Parameter] public int SelectedProcessId { get; set; }
+    [Parameter] public bool IsStringMode { get; set; }
+    [Parameter] public TextEncodingKind Encoding { get; set; } = TextEncodingKind.Utf8;
+    [Parameter] public string ScanInput { get; set; } = string.Empty;
+    [Parameter] public int MatchesCount { get; set; }
+    [Parameter] public bool IsBusy { get; set; }
+    [Parameter] public string BusyLabel { get; set; } = "Working...";
+
+    [Parameter] public EventCallback<int> OnProcessChanged { get; set; }
+    [Parameter] public EventCallback OnRefreshProcesses { get; set; }
+    [Parameter] public EventCallback<bool> OnModeChanged { get; set; }
+    [Parameter] public EventCallback<TextEncodingKind> OnEncodingChanged { get; set; }
+    [Parameter] public EventCallback<string> OnScanInputChanged { get; set; }
+    [Parameter] public EventCallback OnScan { get; set; }
+    [Parameter] public EventCallback OnResetScan { get; set; }
+    [Parameter] public EventCallback OnOpenGuide { get; set; }
+
+    private Task HandleProcessChanged(ChangeEventArgs e) =>
+        int.TryParse(e.Value?.ToString(), out int pid) ? OnProcessChanged.InvokeAsync(pid) : Task.CompletedTask;
+
+    private Task HandleEncodingChanged(ChangeEventArgs e) =>
+        Enum.TryParse<TextEncodingKind>(e.Value?.ToString(), out var enc) ? OnEncodingChanged.InvokeAsync(enc) : Task.CompletedTask;
+
+    private Task HandleScanInput(ChangeEventArgs e) =>
+        OnScanInputChanged.InvokeAsync(e.Value?.ToString() ?? string.Empty);
+
+    private Task HandleInputKeyDown(KeyboardEventArgs e) =>
+        e.Key == "Enter" && !IsBusy && SelectedProcessId > 0 && !string.IsNullOrWhiteSpace(ScanInput)
+            ? OnScan.InvokeAsync()
+            : Task.CompletedTask;
+}

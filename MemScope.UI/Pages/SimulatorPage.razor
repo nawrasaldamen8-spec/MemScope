@@ -1,0 +1,159 @@
+@page "/simulator"
+@implements IDisposable
+@inject SimulatorSessionState Session
+@inject ISimulationExporter Exporter
+@inject IFileDownloadService FileDownloader
+
+<h1 class="sr-only">Virtual Memory Simulator</h1>
+
+<SimulatorControlPanel />
+
+<HardwareArchitectureDiagram Step="Session.CurrentStep"
+                             TlbSize="Session.Config.TlbSize"
+                             FrameCount="Session.Config.FrameCount"
+                             Algorithm="Session.Config.Algorithm"
+                             SpeedMultiplier="Session.SpeedMultiplier"
+                             FollowCamera="Session.FollowCamera"
+                             IsPaused="Session.IsPaused"
+                             OnTlbSizeChanged="HandleTlbSizeChanged"
+                             OnFrameCountChanged="HandleFrameCountChanged"
+                             OnAlgorithmChanged="HandleAlgorithmChanged"
+                             OnFollowCameraChanged="Session.SetFollowCamera"
+                             OnAppendPage="Session.AppendPageAndRun" />
+
+<SimulationPlayerBar />
+
+<TraceStripPanel Result="Session.Result"
+                 ActiveStepIndex="Session.CurrentStepIndex"
+                 OnSelectStep="Session.SelectStep"
+                 OnExportCsv="ExportCsvAsync"
+                 OnExportJson="ExportJsonAsync" />
+
+@code {
+    private CancellationTokenSource? _playbackCts;
+
+    protected override void OnInitialized()
+    {
+        Session.OnChange += HandleSessionChanged;
+    }
+
+    private void HandleSessionChanged()
+    {
+        if (Session.IsPlaying && _playbackCts is null)
+        {
+            StartPlaybackLoop();
+        }
+        else if (!Session.IsPlaying && _playbackCts is not null)
+        {
+            StopPlaybackLoop();
+        }
+
+        _ = InvokeAsync(StateHasChanged);
+    }
+
+    private void StartPlaybackLoop()
+    {
+        var cts = new CancellationTokenSource();
+        _playbackCts = cts;
+        _ = RunPlaybackLoopAsync(cts);
+    }
+
+    private async Task RunPlaybackLoopAsync(CancellationTokenSource cts)
+    {
+        const int tickMs = 50;
+        CancellationToken token = cts.Token;
+        var clock = System.Diagnostics.Stopwatch.StartNew();
+        long lastMs = clock.ElapsedMilliseconds;
+        int trackedStepIndex = Session.CurrentStepIndex;
+        double progress = 0.0;
+
+        try
+        {
+            while (!token.IsCancellationRequested && Session.IsPlaying)
+            {
+                await Task.Delay(tickMs, token);
+                long nowMs = clock.ElapsedMilliseconds;
+                double deltaMs = Math.Clamp(nowMs - lastMs, 0, 200);
+                lastMs = nowMs;
+
+                if (token.IsCancellationRequested || !Session.IsPlaying)
+                {
+                    break;
+                }
+
+                if (Session.CurrentStepIndex != trackedStepIndex)
+                {
+                    trackedStepIndex = Session.CurrentStepIndex;
+                    progress = 0.0;
+                }
+
+                double speed = SimulationTiming.ClampSpeed(Session.SpeedMultiplier);
+                if (speed <= 0.0 || Session.IsPaused)
+                {
+                    continue;
+                }
+
+                double baseStepMs = SimulationTiming.GetBaseStepDurationMs(
+                    Session.CurrentStep?.Outcome ?? StepOutcome.TlbHit);
+                progress += (deltaMs * speed) / baseStepMs;
+
+                if (progress >= 1.0)
+                {
+                    progress = 0.0;
+                    await InvokeAsync(Session.StepForward);
+                    trackedStepIndex = Session.CurrentStepIndex;
+                }
+            }
+        }
+        catch (OperationCanceledException)
+        {
+        }
+        catch (ObjectDisposedException)
+        {
+        }
+        finally
+        {
+            if (ReferenceEquals(_playbackCts, cts))
+            {
+                _playbackCts = null;
+            }
+            cts.Dispose();
+        }
+    }
+
+    private void StopPlaybackLoop()
+    {
+        CancellationTokenSource? cts = _playbackCts;
+        _playbackCts = null;
+        cts?.Cancel();
+    }
+
+    private async Task ExportCsvAsync()
+    {
+        if (Session.Result is null) return;
+        string csv = Exporter.ExportTraceToCsv(Session.Result);
+        await FileDownloader.DownloadTextAsync("memscope-trace.csv", csv, "text/csv;charset=utf-8");
+    }
+
+    private async Task ExportJsonAsync()
+    {
+        if (Session.Result is null) return;
+        string json = Exporter.ExportResultToJson(Session.Result);
+        await FileDownloader.DownloadTextAsync("memscope-result.json", json, "application/json;charset=utf-8");
+    }
+
+    private void HandleTlbSizeChanged(int tlbSize) =>
+        Session.UpdateConfig(Session.Config.Algorithm, Session.Config.FrameCount, tlbSize);
+
+    private void HandleFrameCountChanged(int frameCount) =>
+        Session.UpdateConfig(Session.Config.Algorithm, frameCount, Session.Config.TlbSize);
+
+    private void HandleAlgorithmChanged(ReplacementAlgorithm algorithm) =>
+        Session.UpdateConfig(algorithm, Session.Config.FrameCount, Session.Config.TlbSize);
+
+    public void Dispose()
+    {
+        Session.OnChange -= HandleSessionChanged;
+        StopPlaybackLoop();
+    }
+}

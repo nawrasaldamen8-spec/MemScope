@@ -1,0 +1,87 @@
+@implements IDisposable
+@inject SimulatorSessionState Session
+
+<section class="ms-card ms-ctrl-card">
+    <button type="button"
+            class="ms-help-btn"
+            aria-label="How MemScope works"
+            aria-haspopup="dialog"
+            title="Simulator Guide"
+            @onclick="OpenGuideAsync">?</button>
+
+    <div class="ms-control-bar">
+        <div class="ms-config-group">
+            <div class="ms-field">
+                <label class="ms-label" for="ms-preset">Preset</label>
+                <select id="ms-preset" class="ms-select" value="" @onchange="OnPresetSelected">
+                    <option value="" disabled>Load preset...</option>
+                    <option value="@WorkloadPreset.LocalityOfReference">Locality</option>
+                    <option value="@WorkloadPreset.Thrashing">Thrashing</option>
+                    <option value="@WorkloadPreset.BeladysAnomaly">Belady's Anomaly</option>
+                </select>
+            </div>
+
+            <div class="ms-field ms-field-grow">
+                <label class="ms-label" for="ms-ref">
+                    Reference (@(Session.InputIsPageNumbers ? "Pages" : "Addresses"))
+                </label>
+                <div class="ms-ref-group">
+                    <input id="ms-ref" type="text" class="ms-input ms-input-ref mono"
+                           @bind="Session.ReferenceInput" @bind:event="oninput"
+                           @onkeydown="OnInputKeyDown" />
+                    <button type="button" class="ms-btn-ghost" @onclick="ToggleInputMode" title="Switch Pages / Addresses">
+                        @(Session.InputIsPageNumbers ? "Pages" : "Addr")
+                    </button>
+                    <button type="button" class="ms-btn-ghost" @onclick="Session.ApplyInputAndRun">Apply</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    @if (!string.IsNullOrWhiteSpace(Session.InputError))
+    {
+        <div class="ms-error-text">@Session.InputError</div>
+    }
+</section>
+
+<SimulatorGuideDialog @ref="_guideDialog" />
+
+@code {
+    private SimulatorGuideDialog? _guideDialog;
+
+    protected override void OnInitialized()
+    {
+        Session.OnChange += HandleSessionChanged;
+    }
+
+    private Task OpenGuideAsync() =>
+        _guideDialog is not null ? _guideDialog.ShowAsync() : Task.CompletedTask;
+
+    private void HandleSessionChanged() => _ = InvokeAsync(StateHasChanged);
+
+    private void OnPresetSelected(ChangeEventArgs e)
+    {
+        if (Enum.TryParse<WorkloadPreset>(e.Value?.ToString(), out var preset))
+        {
+            Session.LoadPreset(preset);
+        }
+    }
+
+    private void ToggleInputMode()
+    {
+        Session.InputIsPageNumbers = !Session.InputIsPageNumbers;
+    }
+
+    private void OnInputKeyDown(KeyboardEventArgs e)
+    {
+        if (e.Key == "Enter")
+        {
+            Session.ApplyInputAndRun();
+        }
+    }
+
+    public void Dispose()
+    {
+        Session.OnChange -= HandleSessionChanged;
+    }
+}

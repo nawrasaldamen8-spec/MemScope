@@ -1,0 +1,356 @@
+.ms-top-proc-card {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.ms-top-proc-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  flex-wrap: wrap;
+}
+
+.ms-top-proc-title {
+  margin: 0;
+  font-size: 13px;
+  font-weight: 510;
+  color: var(--color-paper);
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.ms-top-proc-sub {
+  display: block;
+  font-size: 11px;
+  color: var(--color-fog);
+  margin-top: 3px;
+}
+
+.ms-top-proc-head-actions {
+  display: inline-flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+
+.ms-top-proc-seg {
+  display: inline-flex;
+  height: 28px;
+  padding: 2px;
+  border-radius: var(--radius-md);
+  border: 1px solid var(--color-graphite);
+  background: var(--color-obsidian);
+}
+
+.ms-top-proc-seg-btn {
+  border: none;
+  background: transparent;
+  color: var(--color-fog);
+  font-family: var(--font-sans);
+  font-size: 11.5px;
+  font-weight: 500;
+  padding: 0 9px;
+  border-radius: var(--radius-badge);
+  cursor: pointer;
+}
+
+.ms-top-proc-seg-btn.is-active {
+  background: var(--color-graphite);
+  color: var(--color-paper);
+}
+
+.ms-top-proc-seg-btn:focus-visible {
+  outline: 1.5px solid var(--color-mist);
+  outline-offset: 1px;
+}
+
+.ms-top-proc-count {
+  font-family: var(--font-mono);
+  font-size: 10.5px;
+}
+
+.ms-top-proc-refresh {
+  height: 28px;
+  padding: 0 10px;
+  font-size: 12px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.ms-top-proc-refresh.is-locked {
+  border-color: var(--color-signal-teal);
+  color: var(--color-signal-teal);
+  background: rgba(2, 184, 204, 0.1);
+}
+
+.ms-top-proc-feedback {
+  font-size: 12px;
+  padding: 7px 10px;
+  border-radius: var(--radius-md);
+  background: var(--color-obsidian);
+  border: 1px solid var(--color-graphite);
+}
+
+.ms-top-proc-note {
+  color: var(--color-amber);
+  border-color: rgba(245, 158, 11, 0.28);
+  background: rgba(245, 158, 11, 0.06);
+}
+
+.ms-top-proc-empty {
+  padding: 16px 0;
+  font-size: 12px;
+  color: var(--color-fog);
+}
+
+.ms-top-proc-wrap {
+  max-height: 390px;
+  overflow-y: auto;
+  overflow-x: auto;
+  border: 1px solid var(--color-graphite);
+  border-radius: var(--radius-md);
+  background: var(--color-obsidian);
+  scrollbar-width: thin;
+  scrollbar-color: var(--color-smoke) transparent;
+}
+
+.ms-top-proc-wrap::-webkit-scrollbar {
+  width: 8px;
+  height: 8px;
+}
+
+.ms-top-proc-wrap::-webkit-scrollbar-track {
+  background: transparent;
+}
+
+.ms-top-proc-wrap::-webkit-scrollbar-thumb {
+  background: var(--color-smoke);
+  border-radius: 9999px;
+}
+
+.ms-top-proc-table {
+  width: 100%;
+  min-width: 520px;
+  border-collapse: separate;
+  border-spacing: 0;
+  font-size: 12px;
+}
+
+.ms-top-proc-table th {
+  position: sticky;
+  top: 0;
+  z-index: 2;
+  background: var(--color-carbon);
+  text-align: left;
+  padding: 8px 12px;
+  font-size: 11px;
+  font-weight: 510;
+  color: var(--color-fog);
+  border-bottom: 1px solid var(--color-graphite);
+  white-space: nowrap;
+}
+
+.ms-top-proc-table td {
+  padding: 8px 12px;
+  border-bottom: 1px solid rgba(56, 59, 63, 0.45);
+  vertical-align: middle;
+}
+
+.ms-top-proc-table tbody tr {
+  transition: background-color 110ms ease;
+}
+
+.ms-top-proc-table tbody tr:hover {
+  background: rgba(255, 255, 255, 0.03);
+}
+
+.ms-top-proc-table tbody tr.is-suspended {
+  background: rgba(245, 158, 11, 0.045);
+}
+
+.ms-top-proc-table tbody tr.is-suspended:hover {
+  background: rgba(245, 158, 11, 0.08);
+}
+
+.ms-top-proc-table tbody tr.is-suspended td:first-child {
+  box-shadow: inset 2px 0 0 var(--color-amber);
+}
+
+.ms-top-proc-table tbody tr:last-child td {
+  border-bottom: none;
+}
+
+.ms-top-proc-name-col {
+  width: 42%;
+}
+
+.ms-top-proc-ram-col,
+.ms-proc-ram {
+  text-align: right;
+  white-space: nowrap;
+  width: 14%;
+}
+
+.ms-top-proc-state-col {
+  width: 16%;
+  white-space: nowrap;
+}
+
+.ms-top-proc-actions-col {
+  text-align: right;
+  white-space: nowrap;
+  width: 28%;
+}
+
+.ms-proc-name {
+  color: var(--color-bone);
+  font-weight: 510;
+  max-width: 260px;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.ms-proc-pid {
+  font-size: 11px;
+  color: var(--color-ash);
+  margin-top: 1px;
+}
+
+.ms-proc-ram {
+  color: var(--color-paper);
+}
+
+.ms-proc-badge {
+  display: inline-flex;
+  align-items: center;
+  padding: 2px 8px;
+  border-radius: var(--radius-badge);
+  font-size: 11px;
+  font-weight: 510;
+  line-height: 1.3;
+  border: 1px solid var(--color-graphite);
+  white-space: nowrap;
+}
+
+.ms-proc-running {
+  color: var(--color-pulse-green);
+  border-color: rgba(39, 166, 68, 0.35);
+  background: rgba(39, 166, 68, 0.1);
+}
+
+.ms-proc-suspended {
+  color: var(--color-amber);
+  border-color: rgba(245, 158, 11, 0.4);
+  background: rgba(245, 158, 11, 0.1);
+}
+
+.ms-proc-protected {
+  color: var(--color-fog);
+  border-color: var(--color-graphite);
+  background: rgba(255, 255, 255, 0.03);
+}
+
+.ms-proc-protected-dash {
+  display: inline-block;
+  padding-right: 6px;
+  color: var(--color-ash);
+  font-size: 12px;
+  user-select: none;
+}
+
+.ms-proc-actions {
+  display: inline-flex;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 6px;
+}
+
+.ms-proc-divider {
+  width: 1px;
+  height: 16px;
+  background: var(--color-graphite);
+  margin: 0 4px;
+}
+
+.ms-proc-action-btn {
+  height: 26px;
+  padding: 0 10px;
+  border-radius: var(--radius-md);
+  font-family: var(--font-sans);
+  font-size: 11.5px;
+  font-weight: 500;
+  line-height: 1;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+  white-space: nowrap;
+  transition: color 120ms ease, background-color 120ms ease, border-color 120ms ease;
+}
+
+.ms-proc-action-btn:disabled {
+  opacity: 0.4;
+  cursor: not-allowed;
+}
+
+.ms-proc-action-btn:focus-visible {
+  outline: 1.5px solid var(--color-mist);
+  outline-offset: 1px;
+}
+
+.ms-proc-btn-pause {
+  min-width: 124px;
+  background: transparent;
+  color: var(--color-mist);
+  border: 1px solid var(--color-graphite);
+}
+
+.ms-proc-btn-pause:hover:not(:disabled) {
+  color: var(--color-amber);
+  border-color: rgba(245, 158, 11, 0.45);
+  background: rgba(245, 158, 11, 0.08);
+}
+
+.ms-proc-btn-resume {
+  min-width: 124px;
+  background: rgba(2, 184, 204, 0.1);
+  color: var(--color-signal-teal);
+  border: 1px solid rgba(2, 184, 204, 0.55);
+}
+
+.ms-proc-btn-resume:hover:not(:disabled) {
+  color: var(--color-paper);
+  background: rgba(2, 184, 204, 0.22);
+  border-color: var(--color-signal-teal);
+}
+
+.ms-proc-btn-kill {
+  min-width: 70px;
+  background: transparent;
+  color: var(--color-fog);
+  border: 1px solid var(--color-graphite);
+}
+
+.ms-proc-btn-kill:hover:not(:disabled) {
+  color: var(--color-coral-red);
+  border-color: rgba(235, 87, 87, 0.45);
+  background: rgba(235, 87, 87, 0.08);
+}
+
+.ms-proc-btn-confirm {
+  min-width: 70px;
+  background: rgba(235, 87, 87, 0.18);
+  color: var(--color-coral-red);
+  border: 1px solid var(--color-coral-red);
+}
+
+.ms-proc-btn-confirm:hover:not(:disabled) {
+  background: rgba(235, 87, 87, 0.28);
+  color: var(--color-paper);
+}

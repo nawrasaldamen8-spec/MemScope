@@ -1,0 +1,93 @@
+@page "/system-monitor"
+@using MemScope.Core.Contracts
+@using MemScope.Core.Models.Desktop
+@using MemScope.UI.Components.SystemMonitor
+@using Microsoft.Extensions.DependencyInjection
+@implements IDisposable
+@inject IAppPlatform Platform
+@inject IServiceProvider Services
+
+<h1 class="sr-only">Windows System Memory Monitor</h1>
+
+@if (!Platform.IsDesktop || _controller is null)
+{
+    <DesktopRequiredCard Description="Live Windows RAM, Commit Charge, and Page Faults/sec telemetry requires native Win32 APIs and is available only in MemScope Desktop." />
+}
+else
+{
+    <TelemetryHeaderBar HealthStatus="@(_controller.Latest?.HealthStatus ?? SystemHealthStatus.Stable)"
+                        SampleCount="_controller.SampleCount"
+                        IntervalMs="_controller.IntervalMs"
+                        IsPaused="_controller.IsPaused"
+                        OnTogglePause="_controller.TogglePauseAsync"
+                        OnIntervalChanged="_controller.ChangeInterval"
+                        OnReset="_controller.ResetAsync"
+                        OnOpenGuide="OpenGuideAsync" />
+
+    @if (!string.IsNullOrWhiteSpace(_controller.ErrorMessage))
+    {
+        <div class="ms-card ms-error-text" role="alert">@_controller.ErrorMessage</div>
+    }
+
+    <TelemetryMetricsGrid Snapshot="_controller.Latest" />
+
+    <div class="ms-mon-sparks">
+        <TelemetrySparklineCard Title="Physical RAM Utilization"
+                                Values="_controller.RamSeries"
+                                StrokeColor="var(--color-signal-teal)"
+                                FixedMaxY="100"
+                                Unit="%"
+                                FormatPattern="0.0" />
+
+        <TelemetrySparklineCard Title="Page Faults / sec"
+                                Values="_controller.FaultSeries"
+                                StrokeColor="var(--color-coral-red)"
+                                Unit=" /s"
+                                FormatPattern="N0" />
+    </div>
+
+    <TopMemoryConsumersPanel Processes="_controller.TopProcesses"
+                              IsBusy="_controller.IsActionBusy"
+                              ActionFeedback="@_controller.ActionFeedback"
+                              ActionIsError="_controller.ActionIsError"
+                              OnRefresh="_controller.RefreshProcessesAsync"
+                              OnPauseAndTrim="_controller.PauseAndTrimAsync"
+                              OnResume="_controller.ResumeAsync"
+                              OnKill="_controller.KillAsync" />
+
+    <SystemMonitorGuideDialog @ref="_guideDialog" />
+}
+
+@code {
+    private TelemetryPollingController? _controller;
+    private SystemMonitorGuideDialog? _guideDialog;
+
+    protected override async Task OnInitializedAsync()
+    {
+        if (!Platform.IsDesktop)
+        {
+            return;
+        }
+
+        ISystemMemoryMonitor? monitor = Services.GetService<ISystemMemoryMonitor>();
+        if (monitor is null)
+        {
+            return;
+        }
+
+        IProcessLifecycleService? lifecycle = Services.GetService<IProcessLifecycleService>();
+
+        _controller = new TelemetryPollingController(
+            monitor,
+            lifecycle,
+            fn => InvokeAsync(fn),
+            () => _ = InvokeAsync(StateHasChanged));
+
+        await _controller.InitializeAsync();
+    }
+
+    private Task OpenGuideAsync() =>
+        _guideDialog is not null ? _guideDialog.ShowAsync() : Task.CompletedTask;
+
+    public void Dispose() => _controller?.Dispose();
+}

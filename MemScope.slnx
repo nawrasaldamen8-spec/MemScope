@@ -1,0 +1,13 @@
+<Solution>
+  <Configurations>
+    <Platform Name="Any CPU" />
+    <Platform Name="x64" />
+    <Platform Name="x86" />
+  </Configurations>
+  <Project Path="MemScope.Core.Tests/MemScope.Core.Tests.csproj" />
+  <Project Path="MemScope.Core/MemScope.Core.csproj" />
+  <Project Path="MemScope.Desktop/MemScope.Desktop.csproj" />
+  <Project Path="MemScope.PracticeTarget/MemScope.PracticeTarget.csproj" />
+  <Project Path="MemScope.UI/MemScope.UI.csproj" />
+  <Project Path="MemScope.Web/MemScope.Web.csproj" />
+</Solution>

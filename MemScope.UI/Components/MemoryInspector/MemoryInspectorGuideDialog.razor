@@ -1,0 +1,52 @@
+<GuideDialogShell @ref="_shell"
+                  DialogId="ins-guide-dialog"
+                  TitleId="ins-guide-title"
+                  Title="Memory Inspector Guide"
+                  Subtitle="Find and safely edit a number or text inside a running app">
+    <section class="ms-guide-section">
+        <h2 class="ms-guide-h2">How to Find a Value (3 Quick Steps)</h2>
+        <div class="ms-guide-grid">
+            <div class="ms-guide-item">
+                <div class="ms-guide-item-head">1. Pick an App</div>
+                <p>Choose a running app (try <strong>PracticeTarget</strong> for safe practice) and pick <strong>Int32</strong> (number) or <strong>String</strong> (text).</p>
+            </div>
+            <div class="ms-guide-item">
+                <div class="ms-guide-item-head">2. <span class="mono">First Scan</span></div>
+                <p>Type the value you see inside that app and hit <strong>First Scan</strong> to find every matching spot in memory.</p>
+            </div>
+            <div class="ms-guide-item">
+                <div class="ms-guide-item-head">3. <span class="mono">Next Scan</span></div>
+                <p>Change the value inside the app, type the new one here, and click <strong>Next Scan</strong> to narrow down to the exact address.</p>
+            </div>
+            <div class="ms-guide-item">
+                <div class="ms-guide-item-head"><span class="mono">UTF-8</span> vs <span class="mono">UTF-16</span></div>
+                <p>Two ways apps store text. If one encoding finds nothing, switch to the other and scan again.</p>
+            </div>
+        </div>
+    </section>
+
+    <section class="ms-guide-section">
+        <h2 class="ms-guide-h2">Editing Safely</h2>
+        <div class="ms-guide-grid">
+            <div class="ms-guide-item">
+                <div class="ms-guide-item-head">Locked vs Editable</div>
+                <p><strong>Green</strong> (<span class="mono">READWRITE</span>) can be edited. <strong>Red</strong> (<span class="mono">READONLY</span> / code) is locked by Windows so apps don't break.</p>
+            </div>
+            <div class="ms-guide-item">
+                <div class="ms-guide-item-head">Byte Limit (<span class="mono">X / Y B</span>)</div>
+                <p>New text can't be longer than the old text in bytes, so you won't overwrite nearby data.</p>
+            </div>
+            <div class="ms-guide-item">
+                <div class="ms-guide-item-head"><span class="mono">Behind the Scenes</span> &amp; <span class="mono">Undo</span></div>
+                <p>Shows whether Windows allowed or blocked your change. The old bytes are saved so one click on <strong>Undo</strong> puts everything back.</p>
+            </div>
+        </div>
+    </section>
+</GuideDialogShell>
+
+@code {
+    private GuideDialogShell? _shell;
+
+    public Task ShowAsync() =>
+        _shell is not null ? _shell.ShowAsync() : Task.CompletedTask;
+}

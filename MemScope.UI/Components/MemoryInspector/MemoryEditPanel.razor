@@ -1,0 +1,153 @@
+@using System.Text
+@using MemScope.Core.Models.Desktop
+@using MemScope.UI.State
+
+<section class="ms-card ms-ins-edit-card" aria-label="Page protection inspector and safe memory editor">
+    <div class="ms-label">Page Protection &amp; Safe Editor</div>
+
+    @if (SelectedMatch is null)
+    {
+        <p class="ms-ins-quiet">Select a match to inspect page protection and edit safely.</p>
+    }
+    else
+    {
+        PageProtectionInfo prot = SelectedMatch.Protection;
+        <div class="ms-nested ms-ins-prot-grid mono">
+            <div><span class="ms-ins-k"><TermHint Label="VA" Hint="Virtual Address — the private address inside this app where the value lives." /></span><span class="ms-ins-v">0x@(SelectedMatch.Address.ToString("X"))</span></div>
+            <div><span class="ms-ins-k"><TermHint Label="Page : Off" Hint="OS memory page number (4 KiB each) and byte offset inside that page." /></span><span class="ms-ins-v">@SelectedMatch.PageNumber : 0x@(SelectedMatch.Offset.ToString("X"))</span></div>
+            <div>
+                <span class="ms-ins-k"><TermHint Label="Protection" Hint="Windows lock rule: READWRITE (green) allows edits; READONLY or code pages (red) are blocked." /></span>
+                <span class="ms-badge @(prot.IsWritable ? "ms-badge-green" : "ms-badge-red")">@prot.ProtectionFlags</span>
+            </div>
+            <div><span class="ms-ins-k">State</span><span class="ms-ins-v">@prot.AllocationState</span></div>
+            <div><span class="ms-ins-k">Type</span><span class="ms-ins-v">@prot.MemoryType</span></div>
+        </div>
+
+        @if (!prot.IsWritable)
+        {
+            <div class="ms-ins-lock-banner" role="status">
+                Protected page — write blocked by OS.
+            </div>
+        }
+
+        <div class="ms-ins-form">
+            <div class="ms-field ms-field-grow">
+                <div class="ms-ins-form-head">
+                    <label class="ms-label" for="ins-edit-val">
+                        @(IsStringMode ? $"New Text ({ScannedEncoding})" : "New Int32 Value")
+                    </label>
+                    @if (IsStringMode)
+                    {
+                        <span class="mono ms-ins-byte-counter @(StringExceedsLimit ? "is-over" : "")">
+                            @CurrentStringByteCount / @MaxByteLength B
+                        </span>
+                    }
+                </div>
+                <input id="ins-edit-val"
+                       type="@(IsStringMode ? "text" : "number")"
+                       class="ms-input mono"
+                       disabled="@(!prot.IsWritable || IsBusy)"
+                       value="@EditValue"
+                       @oninput="HandleEditInput"
+                       @onkeydown="HandleEditKeyDown" />
+            </div>
+
+            <button type="button"
+                    class="ms-btn-ghost"
+                    disabled="@(!CanApply)"
+                    @onclick="OnApplyEdit">
+                Apply Edit
+            </button>
+        </div>
+    }
+
+    @if (LastEditResult?.ArchitectureSummary is ArchitectureEditSummary arch)
+    {
+        <div class="ms-nested ms-ins-arch">
+            <div class="ms-ins-arch-head">
+                <span class="ms-label">Behind the Scenes</span>
+                <span class="ms-badge @(LastEditResult.Success ? "ms-badge-green" : "ms-badge-red")">
+                    @(LastEditResult.Success ? "Written" : "Blocked")
+                </span>
+            </div>
+            @if (!LastEditResult.Success && !string.IsNullOrWhiteSpace(LastEditResult.ErrorMessage))
+            {
+                <div class="ms-error-text">@LastEditResult.ErrorMessage</div>
+            }
+            <div class="ms-ins-arch-grid mono">
+                <span>VA: 0x@(arch.VirtualAddress.ToString("X"))</span>
+                <span>Page #@arch.PageNumber</span>
+                <span>Flags: @arch.ProtectionFlags</span>
+                <span>Bytes: @(string.IsNullOrEmpty(arch.OriginalBytesHex) ? "--" : arch.OriginalBytesHex) → @arch.NewBytesHex</span>
+            </div>
+        </div>
+    }
+
+    @if (History.Count > 0)
+    {
+        <div class="ms-ins-history">
+            <div class="ms-label">Undo / Restore History</div>
+            <div class="ms-ins-history-list">
+                @foreach (MemoryEditRecord rec in History)
+                {
+                    <div class="ms-ins-hist-row">
+                        <span class="mono ms-ins-hist-meta">
+                            0x@(rec.Address.ToString("X")) · @Convert.ToHexString(rec.OriginalBytes) → @Convert.ToHexString(rec.NewBytes)
+                        </span>
+                        <button type="button"
+                                class="ms-btn-ghost ms-ins-undo-btn"
+                                disabled="@(!rec.CanUndo || IsBusy)"
+                                @onclick="() => OnUndo.InvokeAsync(rec.EditId)">
+                            @(rec.CanUndo ? "Undo" : "Restored")
+                        </button>
+                    </div>
+                }
+            </div>
+        </div>
+    }
+</section>
+
+@code {
+    [Parameter] public MemoryMatch? SelectedMatch { get; set; }
+    [Parameter] public bool IsStringMode { get; set; }
+    [Parameter] public TextEncodingKind ScannedEncoding { get; set; }
+    [Parameter] public int MaxByteLength { get; set; }
+    [Parameter] public string EditValue { get; set; } = string.Empty;
+    [Parameter] public MemoryEditResult? LastEditResult { get; set; }
+    [Parameter, EditorRequired] public IReadOnlyList<MemoryEditRecord> History { get; set; } = [];
+    [Parameter] public bool IsBusy { get; set; }
+
+    [Parameter] public EventCallback<string> OnEditValueChanged { get; set; }
+    [Parameter] public EventCallback OnApplyEdit { get; set; }
+    [Parameter] public EventCallback<Guid> OnUndo { get; set; }
+
+    private int CurrentStringByteCount => !IsStringMode
+        ? 0
+        : ByteFormatter.GetEncodedByteCount(EditValue, ScannedEncoding);
+
+    private bool StringExceedsLimit => IsStringMode && CurrentStringByteCount > MaxByteLength;
+
+    private bool CanApply
+    {
+        get
+        {
+            if (SelectedMatch is null || !SelectedMatch.Protection.IsWritable || IsBusy)
+            {
+                return false;
+            }
+
+            if (IsStringMode)
+            {
+                return !string.IsNullOrEmpty(EditValue) && MaxByteLength > 0 && !StringExceedsLimit;
+            }
+
+            return int.TryParse(EditValue, out _);
+        }
+    }
+
+    private Task HandleEditInput(ChangeEventArgs e) =>
+        OnEditValueChanged.InvokeAsync(e.Value?.ToString() ?? string.Empty);
+
+    private Task HandleEditKeyDown(KeyboardEventArgs e) =>
+        e.Key == "Enter" && CanApply ? OnApplyEdit.InvokeAsync() : Task.CompletedTask;
+}

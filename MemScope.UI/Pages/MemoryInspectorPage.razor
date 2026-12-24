@@ -1,0 +1,86 @@
+@page "/memory-inspector"
+@using MemScope.Core.Contracts
+@using MemScope.UI.Components.MemoryInspector
+@using Microsoft.Extensions.DependencyInjection
+@implements IDisposable
+@inject IAppPlatform Platform
+@inject IServiceProvider Services
+
+<h1 class="sr-only">Live Windows Memory Inspector</h1>
+
+@if (!Platform.IsDesktop || _controller is null)
+{
+    <DesktopRequiredCard Description="Live process scanning, VirtualQueryEx page protection inspection, and safe memory editing require native Win32 APIs and are available only in MemScope Desktop." />
+}
+else
+{
+    <InspectorControlCard Processes="_controller.Processes"
+                          SelectedProcessId="_controller.SelectedProcessId"
+                          IsStringMode="_controller.IsStringMode"
+                          Encoding="_controller.EncodingKind"
+                          ScanInput="@_controller.ScanInput"
+                          MatchesCount="_controller.Matches.Count"
+                          IsBusy="_controller.IsBusy"
+                          BusyLabel="@(_controller.BusyAction ?? "Working...")"
+                          OnProcessChanged="_controller.HandleProcessChangedAsync"
+                          OnRefreshProcesses="_controller.RefreshProcessesAsync"
+                          OnModeChanged="_controller.HandleModeChanged"
+                          OnEncodingChanged="_controller.HandleEncodingChanged"
+                          OnScanInputChanged="v => _controller.ScanInput = v"
+                          OnScan="_controller.ExecuteScanAsync"
+                          OnResetScan="_controller.ResetScan"
+                          OnOpenGuide="OpenGuideAsync" />
+
+    @if (!string.IsNullOrWhiteSpace(_controller.ErrorMessage))
+    {
+        <div class="ms-card ms-error-text" role="alert">@_controller.ErrorMessage</div>
+    }
+
+    <div class="ms-ins-grid">
+        <MemoryMatchesTable Matches="_controller.Matches"
+                            SelectedAddress="_controller.SelectedMatch?.Address"
+                            HasScanned="_controller.HasScanned"
+                            OnSelectMatch="_controller.SelectMatchAsync" />
+
+        <MemoryEditPanel SelectedMatch="_controller.SelectedMatch"
+                         IsStringMode="_controller.IsStringMode"
+                         ScannedEncoding="_controller.ScannedEncoding"
+                         MaxByteLength="_controller.ScannedMaxByteLength"
+                         EditValue="@_controller.EditValue"
+                         LastEditResult="_controller.LastEditResult"
+                         History="_controller.History"
+                         IsBusy="_controller.IsBusy"
+                         OnEditValueChanged="v => _controller.EditValue = v"
+                         OnApplyEdit="_controller.ApplyEditAsync"
+                         OnUndo="_controller.UndoEditAsync" />
+    </div>
+
+    <MemoryInspectorGuideDialog @ref="_guideDialog" />
+}
+
+@code {
+    private MemoryInspectorController? _controller;
+    private MemoryInspectorGuideDialog? _guideDialog;
+
+    protected override async Task OnInitializedAsync()
+    {
+        if (!Platform.IsDesktop)
+        {
+            return;
+        }
+
+        IProcessMemoryEditor? editor = Services.GetService<IProcessMemoryEditor>();
+        if (editor is null)
+        {
+            return;
+        }
+
+        _controller = new MemoryInspectorController(editor, () => _ = InvokeAsync(StateHasChanged));
+        await _controller.RefreshProcessesAsync();
+    }
+
+    private Task OpenGuideAsync() =>
+        _guideDialog is not null ? _guideDialog.ShowAsync() : Task.CompletedTask;
+
+    public void Dispose() => _controller?.Dispose();
+}

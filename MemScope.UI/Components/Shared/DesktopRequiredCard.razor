@@ -1,0 +1,9 @@
+<section class="ms-card ms-desktop-only" aria-label="Desktop required">
+    <h2 class="ms-do-title">Desktop Only</h2>
+    <p class="ms-do-body">@Description</p>
+    <a href="" class="ms-btn-ghost ms-do-link">Back to Simulator</a>
+</section>
+
+@code {
+    [Parameter, EditorRequired] public string Description { get; set; } = string.Empty;
+}

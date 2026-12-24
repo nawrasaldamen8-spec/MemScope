@@ -1,0 +1,42 @@
+@inherits LayoutComponentBase
+@implements IDisposable
+@inject IAppPlatform Platform
+@inject NavigationManager Nav
+
+<div class="ms-shell">
+    <TopTabBar />
+    <main class="@(IsWebLanding ? "ms-main ms-main-landing" : "ms-main")">
+        @Body
+    </main>
+</div>
+
+@code {
+    private bool IsWebLanding
+    {
+        get
+        {
+            if (Platform.IsDesktop)
+            {
+                return false;
+            }
+
+            string rel = Nav.ToBaseRelativePath(Nav.Uri).Split('#', '?')[0].Trim('/');
+            return string.IsNullOrEmpty(rel);
+        }
+    }
+
+    protected override void OnInitialized()
+    {
+        Nav.LocationChanged += HandleLocationChanged;
+    }
+
+    private void HandleLocationChanged(object? sender, Microsoft.AspNetCore.Components.Routing.LocationChangedEventArgs e)
+    {
+        _ = InvokeAsync(StateHasChanged);
+    }
+
+    public void Dispose()
+    {
+        Nav.LocationChanged -= HandleLocationChanged;
+    }
+}

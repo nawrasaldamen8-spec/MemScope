@@ -1,0 +1,75 @@
+@page "/optimizer"
+@using MemScope.Core.Contracts
+@using MemScope.Core.Models.Simulation
+@using MemScope.UI.Components.Optimizer
+@using MemScope.UI.State
+@inject IVirtualMemorySimulator Simulator
+@inject IWorkloadGenerator WorkloadGenerator
+
+<h1 class="sr-only">EAT and Optimal Frames Analyzer</h1>
+
+<OptimizerConfigBar Config="_state.Config"
+                    ActivePreset="_state.ActivePreset"
+                    MaxFramesToTest="_state.MaxFramesToTest"
+                    ReferenceInput="@_state.ReferenceInput"
+                    InputIsPageNumbers="_state.InputIsPageNumbers"
+                    InputError="@_state.InputError"
+                    OnLoadPreset="HandleLoadPreset"
+                    OnReferenceInputChanged="HandleReferenceInputChanged"
+                    OnToggleInputMode="HandleToggleInputMode"
+                    OnParamsChanged="HandleParamsChanged"
+                    OnOpenGuide="OpenGuideAsync" />
+
+<div class="ms-opt-grid">
+    <EatBreakdownCard Result="_state.Result"
+                      Analysis="_state.FrameAnalysis"
+                      CurrentFrameCount="_state.Config.FrameCount"
+                      OnApplyOptimal="HandleApplyOptimal" />
+    <FrameAnalysisChart Analysis="_state.FrameAnalysis"
+                        CurrentFrameCount="_state.Config.FrameCount"
+                        HighlightedFrameCount="_hoveredFrameCount"
+                        OnHoverFrame="HandleHoverFrame"
+                        OnSelectFrame="HandleSelectFrame" />
+</div>
+
+<FrameAnalysisTable Analysis="_state.FrameAnalysis"
+                    CurrentFrameCount="_state.Config.FrameCount"
+                    HighlightedFrameCount="_hoveredFrameCount"
+                    OnApplyOptimal="HandleApplyOptimal"
+                    OnHoverFrame="HandleHoverFrame"
+                    OnSelectFrame="HandleSelectFrame" />
+
+<OptimizerGuideDialog @ref="_guideDialog" />
+
+@code {
+    private OptimizerState _state = default!;
+    private OptimizerGuideDialog? _guideDialog;
+    private int? _hoveredFrameCount;
+
+    protected override void OnInitialized()
+    {
+        _state = new OptimizerState(Simulator, WorkloadGenerator);
+    }
+
+    private Task OpenGuideAsync() =>
+        _guideDialog is not null ? _guideDialog.ShowAsync() : Task.CompletedTask;
+
+    private void HandleLoadPreset(WorkloadPreset preset) => _state.LoadPreset(preset);
+    private void HandleReferenceInputChanged(string text) => _state.UpdateReferenceInput(text);
+    private void HandleToggleInputMode() => _state.ToggleInputMode();
+    private void HandleApplyOptimal() => _state.ApplyOptimalFrames();
+    private void HandleHoverFrame(int? frame) => _hoveredFrameCount = frame;
+
+    private void HandleParamsChanged((ReplacementAlgorithm Algo, int Frames, int TlbSize, double TlbNs, double RamNs, double FaultNs, int MaxFrames) args) =>
+        _state.UpdateParams(args.Algo, args.Frames, args.TlbSize, args.TlbNs, args.RamNs, args.FaultNs, args.MaxFrames);
+
+    private void HandleSelectFrame(int frames) =>
+        _state.UpdateParams(
+            _state.Config.Algorithm,
+            frames,
+            _state.Config.TlbSize,
+            _state.Config.TlbAccessTimeNs,
+            _state.Config.RamAccessTimeNs,
+            _state.Config.PageFaultTimeNs,
+            _state.MaxFramesToTest);
+}

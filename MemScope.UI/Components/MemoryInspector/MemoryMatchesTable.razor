@@ -1,0 +1,77 @@
+@using MemScope.Core.Models.Desktop
+
+<section class="ms-card ms-ins-matches-card" aria-label="Memory scan matches">
+    <div class="ms-ins-matches-head">
+        <div class="ms-ins-matches-title">
+            <span class="ms-label">Matches</span>
+            @if (Matches.Count >= 500)
+            {
+                <span class="ms-badge ms-ins-badge-amber">500 (capped)</span>
+            }
+            else
+            {
+                <span class="mono ms-ins-count">@Matches.Count found</span>
+            }
+        </div>
+        @if (Matches.Count >= 500)
+        {
+            <span class="ms-ins-cap-note">500+ matches (showing first 200 — narrow with Next Scan).</span>
+        }
+        else if (Matches.Count > 200)
+        {
+            <span class="ms-ins-cap-note">Showing first 200 of @Matches.Count matches — narrow down with Next Scan.</span>
+        }
+    </div>
+
+    @if (Matches.Count == 0)
+    {
+        <div class="ms-ins-empty">
+            @(HasScanned ? "No matching addresses found. Try a different value or Reset Scan." : "Select a target process and run First Scan.")
+        </div>
+    }
+    else
+    {
+        <div class="ms-ins-table-wrap">
+            <table class="ms-ins-table">
+                <thead>
+                    <tr>
+                        <th>VA</th>
+                        <th>Page : Off</th>
+                        <th>Value / Context</th>
+                        <th>Protection</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    @foreach (MemoryMatch match in Matches.Take(200))
+                    {
+                        bool isSelected = SelectedAddress == match.Address;
+                        <tr tabindex="0"
+                            aria-current="@(isSelected ? "true" : null)"
+                            class="@(isSelected ? "is-selected" : "")"
+                            @onclick="() => OnSelectMatch.InvokeAsync(match)"
+                            @onkeydown="e => HandleKeyDown(e, match)">
+                            <td class="mono">0x@(match.Address.ToString("X"))</td>
+                            <td class="mono">@match.PageNumber : 0x@(match.Offset.ToString("X"))</td>
+                            <td class="mono ms-ins-ctx" title="@match.ContextPreview">@match.ContextPreview</td>
+                            <td>
+                                <span class="ms-badge @(match.Protection.IsWritable ? "ms-badge-green" : "ms-badge-red")">
+                                    @match.Protection.ProtectionFlags
+                                </span>
+                            </td>
+                        </tr>
+                    }
+                </tbody>
+            </table>
+        </div>
+    }
+</section>
+
+@code {
+    [Parameter, EditorRequired] public IReadOnlyList<MemoryMatch> Matches { get; set; } = [];
+    [Parameter] public long? SelectedAddress { get; set; }
+    [Parameter] public bool HasScanned { get; set; }
+    [Parameter] public EventCallback<MemoryMatch> OnSelectMatch { get; set; }
+
+    private Task HandleKeyDown(KeyboardEventArgs e, MemoryMatch match) =>
+        e.Key is "Enter" or " " ? OnSelectMatch.InvokeAsync(match) : Task.CompletedTask;
+}

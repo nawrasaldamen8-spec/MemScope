@@ -1,0 +1,436 @@
+@using System.Globalization
+@using MemScope.Core.Models.Desktop
+@using MemScope.UI.State
+@implements IDisposable
+
+<section class="ms-card ms-top-proc-card" aria-label="Top 10 memory consumers">
+    <div class="ms-top-proc-head">
+        <div>
+            <h2 class="ms-top-proc-title">
+                Top 10 Memory Consumers
+                @if (SuspendedCount > 0)
+                {
+                    <span class="ms-proc-badge ms-proc-suspended ms-top-proc-count">@SuspendedCount suspended</span>
+                }
+            </h2>
+            <span class="ms-top-proc-sub">@SubtitleText</span>
+        </div>
+        <div class="ms-top-proc-head-actions">
+            <div class="ms-top-proc-seg" role="group" aria-label="Process grouping mode">
+                <button type="button"
+                        class="ms-top-proc-seg-btn @(_groupByApp ? "is-active" : "")"
+                        aria-pressed="@_groupByApp"
+                        @onclick="() => SetGroupMode(true)">
+                    Apps
+                </button>
+                <button type="button"
+                        class="ms-top-proc-seg-btn @(!_groupByApp ? "is-active" : "")"
+                        aria-pressed="@(!_groupByApp)"
+                        @onclick="() => SetGroupMode(false)">
+                    Raw
+                </button>
+            </div>
+            <button type="button"
+                    class="ms-btn-ghost ms-top-proc-refresh @(_orderLocked ? "is-locked" : "")"
+                    aria-pressed="@_orderLocked"
+                    title="Freeze row order so processes do not jump while clicking"
+                    @onclick="ToggleOrderLock">
+                @(_orderLocked ? "Order Locked" : "Lock Order")
+            </button>
+            <button type="button"
+                    class="ms-btn-ghost ms-top-proc-refresh"
+                    disabled="@IsBusy"
+                    @onclick="OnRefresh">
+                Refresh
+            </button>
+        </div>
+    </div>
+
+    @if (!string.IsNullOrWhiteSpace(ActionFeedback))
+    {
+        <div class="ms-top-proc-feedback @(ActionIsError ? "ms-error-text" : "ms-top-proc-note")" role="status">
+            @ActionFeedback
+        </div>
+    }
+
+    @if (Processes.Count == 0)
+    {
+        <div class="ms-top-proc-empty">Sampling active processes...</div>
+    }
+    else
+    {
+        <div class="ms-top-proc-wrap"
+             @onmouseenter="HandleMouseEnter"
+             @onmouseleave="HandleMouseLeave">
+            <table class="ms-top-proc-table">
+                <thead>
+                    <tr>
+                        <th class="ms-top-proc-name-col">@(_groupByApp ? "Application" : "Process")</th>
+                        <th class="ms-top-proc-ram-col">RAM</th>
+                        <th class="ms-top-proc-state-col">State</th>
+                        <th class="ms-top-proc-actions-col">Actions</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    @foreach (DisplayRow row in OrderedRows)
+                    {
+                        bool isConfirming = _confirmKillPid == row.ActionPid;
+                        bool isSuspended = !row.IsProtected && row.State == ProcessRunState.Suspended;
+                        <tr @key="row.Key" class="@(isSuspended ? "is-suspended" : "")">
+                            <td class="ms-top-proc-name-col">
+                                <div class="ms-proc-name" title="@row.Tooltip">
+                                    @row.DisplayName
+                                </div>
+                                <div class="ms-proc-pid mono">@row.Subtext</div>
+                            </td>
+                            <td class="mono ms-proc-ram">@FormatRam(row.WorkingSetBytes)</td>
+                            <td class="ms-top-proc-state-col">
+                                @if (row.IsProtected)
+                                {
+                                    <span class="ms-proc-badge ms-proc-protected">Protected</span>
+                                }
+                                else if (isSuspended)
+                                {
+                                    <span class="ms-proc-badge ms-proc-suspended">Suspended</span>
+                                }
+                                else
+                                {
+                                    <span class="ms-proc-badge ms-proc-running">Running</span>
+                                }
+                            </td>
+                            <td class="ms-top-proc-actions-col">
+                                @if (row.IsProtected)
+                                {
+                                    <span class="ms-proc-protected-dash" aria-label="No actions available for protected system process">—</span>
+                                }
+                                else
+                                {
+                                    <div class="ms-proc-actions">
+                                        @if (isSuspended)
+                                        {
+                                            <button type="button"
+                                                    class="ms-proc-action-btn ms-proc-btn-resume"
+                                                    disabled="@IsBusy"
+                                                    @onclick="() => HandleResumeAsync(row.ActionPid)">
+                                                Resume
+                                            </button>
+                                        }
+                                        else
+                                        {
+                                            <button type="button"
+                                                    class="ms-proc-action-btn ms-proc-btn-pause"
+                                                    disabled="@IsBusy"
+                                                    title="Freeze this app's threads and free its RAM without closing it"
+                                                    @onclick="() => HandlePauseAndTrimAsync(row.ActionPid)">
+                                                Freeze &amp; free RAM
+                                            </button>
+                                        }
+
+                                        <span class="ms-proc-divider" aria-hidden="true"></span>
+                                        <button type="button"
+                                                class="ms-proc-action-btn @(isConfirming ? "ms-proc-btn-confirm" : "ms-proc-btn-kill")"
+                                                disabled="@IsBusy"
+                                                @onclick="() => HandleKillClickAsync(row.ActionPid)">
+                                            @(isConfirming ? "Confirm?" : "Kill")
+                                        </button>
+                                    </div>
+                                }
+                            </td>
+                        </tr>
+                    }
+                </tbody>
+            </table>
+        </div>
+    }
+</section>
+
+@code {
+    private sealed record DisplayRow(
+        string Key,
+        int ActionPid,
+        string DisplayName,
+        string Subtext,
+        string Tooltip,
+        long WorkingSetBytes,
+        ProcessRunState State,
+        bool IsProtected);
+
+    [Parameter, EditorRequired] public IReadOnlyList<TopMemoryProcess> Processes { get; set; } = [];
+    [Parameter] public bool IsBusy { get; set; }
+    [Parameter] public string? ActionFeedback { get; set; }
+    [Parameter] public bool ActionIsError { get; set; }
+    [Parameter] public EventCallback OnRefresh { get; set; }
+    [Parameter] public EventCallback<int> OnPauseAndTrim { get; set; }
+    [Parameter] public EventCallback<int> OnResume { get; set; }
+    [Parameter] public EventCallback<int> OnKill { get; set; }
+
+    private int? _confirmKillPid;
+    private CancellationTokenSource? _confirmCts;
+    private bool _groupByApp = true;
+    private bool _orderLocked;
+    private bool _isHovering;
+    private List<string> _displayOrder = [];
+
+    private int SuspendedCount => CurrentRows.Count(r => !r.IsProtected && r.State == ProcessRunState.Suspended);
+
+    private string SubtitleText =>
+        _orderLocked
+            ? "Order locked · RAM & state still update live · Suspended apps stay pinned"
+            : _isHovering
+                ? "Order paused while hovering · Move cursor out to resume sorting"
+                : _groupByApp
+                    ? "Grouped by application · Switch to Raw to inspect individual PIDs"
+                    : "Raw OS processes · Suspended apps stay pinned on top";
+
+    private IReadOnlyList<DisplayRow> CurrentRows => _groupByApp ? BuildGroupedRows() : BuildRawRows();
+
+    private IReadOnlyList<DisplayRow> BuildRawRows()
+    {
+        var pinned = Processes
+            .Where(p => !p.IsProtected && p.State == ProcessRunState.Suspended)
+            .Select(ToRawRow);
+
+        var topRunning = Processes
+            .Where(p => p.IsProtected || p.State != ProcessRunState.Suspended)
+            .Take(10)
+            .Select(ToRawRow);
+
+        return pinned.Concat(topRunning).ToList();
+    }
+
+    private static DisplayRow ToRawRow(TopMemoryProcess proc)
+    {
+        string name = GetFriendlyName(proc);
+        string tooltip = string.IsNullOrWhiteSpace(proc.WindowTitle) ? proc.ProcessName : $"{proc.WindowTitle} ({proc.ProcessName})";
+        string sub = string.Equals(name, proc.ProcessName, StringComparison.OrdinalIgnoreCase)
+            ? $"PID {proc.ProcessId}"
+            : $"PID {proc.ProcessId} · {proc.ProcessName}";
+        return new DisplayRow($"raw:{proc.ProcessId}", proc.ProcessId, name, sub, tooltip, proc.WorkingSetBytes, proc.State, proc.IsProtected);
+    }
+
+    private IReadOnlyList<DisplayRow> BuildGroupedRows()
+    {
+        var groups = Processes
+            .GroupBy(p => p.ProcessName, StringComparer.OrdinalIgnoreCase)
+            .Select(g =>
+            {
+                List<TopMemoryProcess> list = g.ToList();
+                TopMemoryProcess primary = list
+                    .OrderByDescending(p => !p.IsProtected && p.State == ProcessRunState.Suspended)
+                    .ThenByDescending(p => !string.IsNullOrWhiteSpace(p.WindowTitle))
+                    .ThenByDescending(p => p.WorkingSetBytes)
+                    .First();
+
+                bool isProtected = list.Any(p => p.IsProtected);
+                bool anySuspended = !isProtected && list.Any(p => p.State == ProcessRunState.Suspended);
+                long totalBytes = list.Sum(p => p.WorkingSetBytes);
+                string displayName = GetFriendlyName(primary);
+                string tooltip = string.IsNullOrWhiteSpace(primary.WindowTitle)
+                    ? $"{primary.ProcessName} ({list.Count} {(list.Count == 1 ? "process" : "processes")})"
+                    : $"{primary.WindowTitle} · {primary.ProcessName} ({list.Count} {(list.Count == 1 ? "process" : "processes")})";
+
+                string sub = list.Count > 1
+                    ? $"{list.Count} processes · PID {primary.ProcessId} · {primary.ProcessName}"
+                    : string.Equals(displayName, primary.ProcessName, StringComparison.OrdinalIgnoreCase)
+                        ? $"PID {primary.ProcessId}"
+                        : $"PID {primary.ProcessId} · {primary.ProcessName}";
+
+                ProcessRunState state = anySuspended ? ProcessRunState.Suspended : ProcessRunState.Running;
+                return new DisplayRow($"app:{g.Key.ToLowerInvariant()}", primary.ProcessId, displayName, sub, tooltip, totalBytes, state, isProtected);
+            })
+            .ToList();
+
+        var pinned = groups
+            .Where(r => !r.IsProtected && r.State == ProcessRunState.Suspended)
+            .OrderBy(r => r.DisplayName, StringComparer.OrdinalIgnoreCase);
+
+        var topRunning = groups
+            .Where(r => r.IsProtected || r.State != ProcessRunState.Suspended)
+            .OrderByDescending(r => r.WorkingSetBytes)
+            .Take(10);
+
+        return pinned.Concat(topRunning).ToList();
+    }
+
+    private static string GetFriendlyName(TopMemoryProcess proc)
+    {
+        if (!string.IsNullOrWhiteSpace(proc.WindowTitle))
+        {
+            string[] parts = proc.WindowTitle.Split(" - ", StringSplitOptions.RemoveEmptyEntries | StringSplitOptions.TrimEntries);
+            if (parts.Length > 0)
+            {
+                return parts[^1];
+            }
+        }
+
+        return proc.ProcessName;
+    }
+
+    private IReadOnlyList<DisplayRow> OrderedRows
+    {
+        get
+        {
+            IReadOnlyList<DisplayRow> rows = CurrentRows;
+            if ((!_orderLocked && !_isHovering) || _displayOrder.Count == 0)
+            {
+                return rows;
+            }
+
+            var byKey = new Dictionary<string, DisplayRow>(rows.Count, StringComparer.Ordinal);
+            foreach (DisplayRow row in rows)
+            {
+                byKey[row.Key] = row;
+            }
+
+            var result = new List<DisplayRow>(rows.Count);
+            var added = new HashSet<string>(StringComparer.Ordinal);
+
+            // Always show newly suspended items on top so Resume is never hidden.
+            foreach (DisplayRow row in rows)
+            {
+                if (!row.IsProtected && row.State == ProcessRunState.Suspended && !_displayOrder.Contains(row.Key))
+                {
+                    result.Add(row);
+                    added.Add(row.Key);
+                }
+            }
+
+            foreach (string key in _displayOrder)
+            {
+                if (byKey.TryGetValue(key, out DisplayRow? row) && added.Add(key))
+                {
+                    result.Add(row);
+                }
+            }
+
+            foreach (DisplayRow row in rows)
+            {
+                if (added.Add(row.Key))
+                {
+                    result.Add(row);
+                }
+            }
+
+            return result;
+        }
+    }
+
+    protected override void OnParametersSet()
+    {
+        if ((!_orderLocked && !_isHovering) || _displayOrder.Count == 0)
+        {
+            _displayOrder = CurrentRows.Select(r => r.Key).ToList();
+        }
+    }
+
+    private void SetGroupMode(bool groupByApp)
+    {
+        if (_groupByApp == groupByApp)
+        {
+            return;
+        }
+
+        _groupByApp = groupByApp;
+        ClearKillConfirm();
+        _displayOrder = CurrentRows.Select(r => r.Key).ToList();
+    }
+
+    private void ToggleOrderLock()
+    {
+        _orderLocked = !_orderLocked;
+        if (_orderLocked)
+        {
+            _displayOrder = CurrentRows.Select(r => r.Key).ToList();
+        }
+    }
+
+    private void HandleMouseEnter()
+    {
+        _isHovering = true;
+        if (_displayOrder.Count == 0)
+        {
+            _displayOrder = CurrentRows.Select(r => r.Key).ToList();
+        }
+    }
+
+    private void HandleMouseLeave() => _isHovering = false;
+
+    private async Task HandlePauseAndTrimAsync(int pid)
+    {
+        ClearKillConfirm();
+        await OnPauseAndTrim.InvokeAsync(pid);
+    }
+
+    private async Task HandleResumeAsync(int pid)
+    {
+        ClearKillConfirm();
+        await OnResume.InvokeAsync(pid);
+    }
+
+    private async Task HandleKillClickAsync(int pid)
+    {
+        if (_confirmKillPid == pid)
+        {
+            ClearKillConfirm();
+            await OnKill.InvokeAsync(pid);
+            return;
+        }
+
+        ArmKillConfirm(pid);
+    }
+
+    private void ArmKillConfirm(int pid)
+    {
+        ClearKillConfirm();
+        _confirmKillPid = pid;
+        var cts = new CancellationTokenSource();
+        _confirmCts = cts;
+
+        _ = Task.Run(async () =>
+        {
+            try
+            {
+                await Task.Delay(4000, cts.Token);
+                await InvokeAsync(() =>
+                {
+                    if (!cts.IsCancellationRequested && _confirmKillPid == pid)
+                    {
+                        _confirmKillPid = null;
+                        StateHasChanged();
+                    }
+                });
+            }
+            catch (OperationCanceledException)
+            {
+            }
+            catch (ObjectDisposedException)
+            {
+            }
+            catch (InvalidOperationException)
+            {
+            }
+        }, cts.Token);
+    }
+
+    private void ClearKillConfirm()
+    {
+        _confirmKillPid = null;
+        _confirmCts?.Cancel();
+        _confirmCts?.Dispose();
+        _confirmCts = null;
+    }
+
+    private static string FormatRam(long bytes)
+    {
+        const long OneGiB = 1024L * 1024L * 1024L;
+        if (bytes >= OneGiB)
+        {
+            return ByteFormatter.FormatGiB(bytes);
+        }
+
+        double mb = Math.Max(0L, bytes) / (1024.0 * 1024.0);
+        return $"{mb.ToString("0.0", CultureInfo.InvariantCulture)} MB";
+    }
+
+    public void Dispose() => ClearKillConfirm();
+}

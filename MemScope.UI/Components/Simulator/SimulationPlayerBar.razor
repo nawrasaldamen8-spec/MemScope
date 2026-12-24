@@ -1,0 +1,158 @@
+@implements IDisposable
+@inject SimulatorSessionState Session
+
+<section class="ms-card ms-player-bar" aria-label="Simulation playback controls">
+    <div class="ms-scrubber-row">
+        <input type="range"
+               class="ms-scrubber"
+               aria-label="Execution timeline"
+               min="0"
+               max="@MaxIndex"
+               step="1"
+               disabled="@(MaxIndex == 0)"
+               value="@Session.CurrentStepIndex"
+               style="--scrub-pct:@(ProgressPercent)%;"
+               @oninput="OnScrub" />
+        <span class="mono ms-scrubber-time">
+            @(TotalSteps == 0 ? "0 / 0" : $"{Session.CurrentStepIndex + 1} / {TotalSteps}")
+        </span>
+    </div>
+
+    <div class="ms-step-narration @(GetNarrationClass())" role="status" aria-live="polite">
+        <span class="ms-narration-dot" aria-hidden="true"></span>
+        <span class="ms-narration-text">
+            @(Session.CurrentStep?.Narrative ?? "Press Next Step or Run to watch how the CPU looks up each page in memory.")
+        </span>
+    </div>
+
+    <div class="ms-player-controls">
+        <div class="ms-playback-group">
+            <button type="button" class="ms-btn-ghost" disabled="@(!Session.CanStepBackward)" @onclick="Session.StepBackward">Prev</button>
+            <button type="button" class="ms-btn-primary" disabled="@(!Session.CanStepForward)" @onclick="Session.StepForward">Next Step</button>
+            <button type="button"
+                    class="ms-btn-ghost ms-play-toggle @(Session.IsPlaying && Session.IsPaused ? "is-paused" : Session.IsPlaying ? "is-playing" : "")"
+                    disabled="@(TotalSteps <= 1 && !Session.IsPlaying)"
+                    title="@GetPlayButtonTitle()"
+                    @onclick="TogglePlayPause">
+                <span class="ms-status-dot" aria-hidden="true"></span>
+                @GetPlayButtonLabel()
+            </button>
+            <button type="button" class="ms-btn-ghost" @onclick="Session.ResetPlayback">Reset</button>
+        </div>
+
+        <div class="ms-player-right">
+            <button type="button"
+                    class="ms-btn-ghost ms-follow-toggle @(Session.FollowCamera ? "is-active" : "")"
+                    aria-pressed="@Session.FollowCamera"
+                    title="Auto-track active transfers and changed hardware in close-up 3D"
+                    @onclick="Session.ToggleFollowCamera">
+                <span class="ms-status-dot" aria-hidden="true"></span>
+                Follow Cam
+            </button>
+
+            <div class="ms-speed-control">
+                <label class="ms-label" for="ms-speed-range">Speed</label>
+                <input id="ms-speed-range"
+                       type="range"
+                       class="ms-scrubber ms-speed-slider"
+                       aria-label="Playback speed"
+                       min="0"
+                       max="3"
+                       step="0.1"
+                       value="@Session.SpeedMultiplier.ToString("0.0", System.Globalization.CultureInfo.InvariantCulture)"
+                       style="--scrub-pct:@(SpeedPercent)%;"
+                       @oninput="OnSpeedChanged" />
+                <span class="mono ms-speed-value @(Session.SpeedMultiplier <= 0 ? "ms-speed-paused" : "")">
+                    @($"{Session.SpeedMultiplier:0.0}x")
+                </span>
+            </div>
+        </div>
+    </div>
+</section>
+
+@code {
+    private int TotalSteps => Session.Result?.Steps.Count ?? 0;
+    private int MaxIndex => Math.Max(0, TotalSteps - 1);
+
+    protected override void OnInitialized()
+    {
+        Session.OnChange += HandleSessionChanged;
+    }
+
+    private void HandleSessionChanged() => _ = InvokeAsync(StateHasChanged);
+
+    private string ProgressPercent
+    {
+        get
+        {
+            if (MaxIndex <= 0) return "0";
+            double pct = (double)Session.CurrentStepIndex / MaxIndex * 100.0;
+            return pct.ToString("0.##", System.Globalization.CultureInfo.InvariantCulture);
+        }
+    }
+
+    private string SpeedPercent
+    {
+        get
+        {
+            double pct = Session.SpeedMultiplier / SimulationTiming.MaxSpeed * 100.0;
+            return Math.Clamp(pct, 0.0, 100.0).ToString("0.##", System.Globalization.CultureInfo.InvariantCulture);
+        }
+    }
+
+    private void OnScrub(ChangeEventArgs e)
+    {
+        if (int.TryParse(e.Value?.ToString(), out int index))
+        {
+            Session.SelectStep(index);
+        }
+    }
+
+    private void OnSpeedChanged(ChangeEventArgs e)
+    {
+        if (double.TryParse(e.Value?.ToString(), System.Globalization.CultureInfo.InvariantCulture, out double speed))
+        {
+            Session.SetSpeed(speed);
+        }
+    }
+
+    private string GetPlayButtonLabel()
+    {
+        if (!Session.IsPlaying) return "Run";
+        return Session.IsPaused ? "Resume" : "Pause";
+    }
+
+    private string GetPlayButtonTitle()
+    {
+        if (!Session.IsPlaying) return "Start automatic playback";
+        return Session.IsPaused ? "Resume from this exact moment" : "Pause playback in place";
+    }
+
+    private string GetNarrationClass() => Session.CurrentStep?.Outcome switch
+    {
+        StepOutcome.TlbHit => "is-hit",
+        StepOutcome.PageHit => "is-page-hit",
+        StepOutcome.PageFault => "is-fault",
+        _ => string.Empty
+    };
+
+    private void TogglePlayPause()
+    {
+        if (!Session.IsPlaying)
+        {
+            if (Session.IsPaused)
+            {
+                Session.TogglePause();
+            }
+            Session.SetPlaying(true);
+            return;
+        }
+
+        Session.TogglePause();
+    }
+
+    public void Dispose()
+    {
+        Session.OnChange -= HandleSessionChanged;
+    }
+}
