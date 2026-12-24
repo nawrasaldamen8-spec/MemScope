@@ -63,6 +63,7 @@ dlldata.c
 *.msi
 MemScope.Web/wwwroot/downloads/*.zip
 artifacts/
+vercel-out/
 .vscode/
 .idea/
 Thumbs.db

@@ -1,0 +1,11 @@
+{
+  "buildCommand": "bash vercel-build.sh",
+  "outputDirectory": "vercel-out/wwwroot",
+  "cleanUrls": true,
+  "rewrites": [
+    {
+      "source": "/(.*)",
+      "destination": "/index.html"
+    }
+  ]
+}
